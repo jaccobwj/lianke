@@ -155,6 +155,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 .pBtnSec{flex:1;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#cfe0f3;border-radius:14px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;min-height:58px}
 .pCue{font-size:12.5px;color:#8ba0b8;line-height:1.7;padding:12px 18px 0;text-align:center}
 .pSearch{display:flex;gap:8px;justify-content:center;padding:10px 14px 0}
+.pRpe{display:flex;gap:6px;justify-content:center;padding:10px 12px 0;flex-wrap:wrap}
+.pRpe .lbl{color:#8ba0b8;font-size:11px;width:100%;text-align:center;margin-bottom:2px}
+.pRpe button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#cfe0f3;border-radius:10px;font-size:12px;padding:9px 8px;font-family:inherit;cursor:pointer;min-width:52px}
+.pRpe button.on{background:#2f7cf6;border-color:#2f7cf6;color:#fff}
+.adjNote{font-size:10px;color:#b06a14;background:#fff7ec;border:1px solid #f5dfc0;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
 .restMode .pStepBig{font-size:38px}
 /* 弹层 */
 .sheetMask{position:fixed;inset:0;background:rgba(14,22,33,.42);z-index:200;display:none}
@@ -250,6 +255,7 @@ svg.spark{width:100%;height:80px}
     <button class="pBtnSec" id="pSkip" onclick="skipAction()"></button>
   </div>
   <div class="pCue" id="pCue"></div>
+  <div class="pRpe" id="pRpe" style="display:none"></div>
   <div class="pSearch">
     <button class="pIco" id="pS1" onclick="searchVideo('dy')">搜索抖音跟练</button>
     <button class="pIco" id="pS2" onclick="searchVideo('bili')">B站跟练</button>
@@ -329,6 +335,65 @@ function ALLKEYS(){
   const ks=Object.keys(FOODS).slice();
   Object.keys(DB.foodCustom||{}).forEach(k=>ks.push(k));
   return ks;
+}
+
+/* ---------- 动作执行参数：按 RPE 反馈动态调整（每人独立，14 天自动过期） ---------- */
+function adjEx(k){
+  const E=Object.assign({},EXLIB[k]);
+  const adj=(DB.trainAdj[curKey()]||{})[k];
+  if(adj&&adj.exp>Date.now()){
+    if(adj.sets)E.sets=Math.max(1,E.sets+adj.sets);
+    if(adj.rest)E.rest=Math.max(30,E.rest+adj.rest);
+    if(adj.reps){
+      const m=String(E.reps).match(/^(\d+)-(\d+)\s*次/);
+      if(m){E.reps=(Math.max(1,+m[1]+adj.reps))+'-'+(Math.max(2,+m[2]+adj.reps))+' 次';}
+    }
+    E.adjNote=adj.note;
+  }
+  return E;
+}
+function pushAdjMsg(k,v,dir){
+  const E=EXLIB[k];
+  ensureMsg({key:'rpe-'+curKey()+'-'+k+'-'+dstr(new Date()),type:'adjust',
+    title:'已按 RPE '+v+' 调整「'+E.name+'」',
+    body:(dir==='down'
+      ?'今天的力竭程度偏高（RPE '+v+'）：接下来两周该动作自动降档——目标次数下调、组歇加长。谭师口径：能完成下一组目标次数才是对的，第二组做不满就减重保次数。'
+      :'今天完成得轻松（RPE '+v+'）：接下来两周该动作自动升档——目标次数上调，同重量次数增长就是进步。'),
+    ts:Date.now(),read:false,
+    act:{t:'撤销该调整',fn:"delTrainAdj('"+k+"')"}});
+}
+function applyAutoAdj(k,v){
+  const key=curKey();DB.trainAdj[key]=DB.trainAdj[key]||{};
+  if(v>=9){DB.trainAdj[key][k]={reps:-2,rest:30,sets:0,note:'RPE '+v+' 降档',exp:Date.now()+14*864e5};pushAdjMsg(k,v,'down');}
+  else if(v<=7){DB.trainAdj[key][k]={reps:2,rest:-15,sets:0,note:'RPE '+v+' 升档',exp:Date.now()+14*864e5};pushAdjMsg(k,v,'up');}
+  else{delete DB.trainAdj[key][k];}
+  save();
+}
+function delTrainAdj(k){
+  delete (DB.trainAdj[curKey()]||{})[k];save();updateBadge();
+  if(view.tab==='msg')renderMsg();
+  if(view.tab==='train')renderTrain();
+  toast('已撤销「'+EXLIB[k].name+'」的调整');
+}
+function applyDeload(){
+  const key=curKey();DB.trainAdj[key]=DB.trainAdj[key]||{};
+  const plan=planOf(key);
+  (plan.days||[]).forEach(d=>(d.ex||[]).forEach(k=>{
+    DB.trainAdj[key][k]={sets:-1,rest:0,reps:0,note:'减载周',exp:Date.now()+8*864e5};
+  }));
+  ensureMsg({key:'deload-'+curKey()+'-'+dstr(new Date()),type:'adjust',
+    title:'已应用减载周（本周起）',
+    body:'每个动作组数 -1，重量与动作不变，其余照常。谭师口径：卡平台/疲劳堆积先减载一周，恢复过来再加量；睡眠是最大的补剂。',
+    ts:Date.now(),read:false});
+  save();updateBadge();
+  if(view.tab==='msg')renderMsg();else renderTrain();
+  toast('减载周已应用：每动作 -1 组');
+}
+function recordRpe(v){
+  const d=curDay();const k=P.key;if(!d||!k)return;
+  d.rpe=d.rpe||{};d.rpe[k]=v;
+  applyAutoAdj(k,v);
+  save();buzz(12);renderPlayer();
 }
 
 /* ---------- 动作库（谭师体系 · 三分化 & 五分化） ---------- */
@@ -518,6 +583,7 @@ function migrate(){
   }
   DB.persons=DB.persons||[];DB.checkins=DB.checkins||{};DB.plans=DB.plans||{};
   DB.photoLog=DB.photoLog||{};DB.foodEdit=DB.foodEdit||{};DB.foodCustom=DB.foodCustom||{};DB.msgs=DB.msgs||[];
+  DB.trainAdj=DB.trainAdj||{};
   DB.ver=4;
   if(!DB.fridge||!DB.fridge.length)DB.fridge=DEFAULT_FRIDGE();
 }
@@ -711,8 +777,8 @@ function genPlan(p,pid){
   DB.plans[pid]=plan;
 }
 function regenMeals(di){
-  const pid=DB.cur,p=DB.persons[pid],plan=DB.plans[pid];
-  const day=plan.days[di];
+  const plan=planOf();if(!plan)return;
+  const day=plan.days[di];if(!day)return;
   const m=day.target;
   const slots=day.type==='low'?SLOTS_REST:SLOTS_TRAIN;
   const pk=slots.reduce((s,x)=>s+x.pw,0),ck=slots.reduce((s,x)=>s+x.cw,0);
@@ -773,8 +839,8 @@ function renderToday(){
   const ckAll=(DB.checkins[curKey()]||{});
   const wkWs=plan.days.map(dd=>ckAll[dd.date]&&ckAll[dd.date].w).filter(x=>x);
   const wkW={n:wkWs.length,tw:(wkWs.length>=2)?(wkWs[wkWs.length-1]-wkWs[0]):null};
-  const doneN=d.ex.filter(e=>(d.done[e]||0)>=EXLIB[e].sets).length;
-  const allDone=d.ex.length&&d.ex.every(e=>(d.done[e]||0)>=EXLIB[e].sets);
+  const doneN=d.ex.filter(e=>(d.done[e]||0)>=adjEx(e).sets).length;
+  const allDone=d.ex.length&&d.ex.every(e=>(d.done[e]||0)>=adjEx(e).sets);
   const ck=(DB.checkins[curKey()]||{})[d.date];
   const phToday=photoToday(tid);
   const html=`
@@ -784,7 +850,7 @@ function renderToday(){
       <div class="big" style="font-size:20px">${d.title} · ${TYPEN[d.type]}日</div>
       <div class="muted" style="margin-top:4px">${d.label}</div>
       <div class="bar"><i style="width:${d.ex.length?doneN/d.ex.length*100:0}%"></i></div>
-      <div class="tagline">${d.ex.map(e=>`<span class="tag">${EXLIB[e].name} ${EXLIB[e].sets}×${EXLIB[e].reps.split(' ')[0]}</span>`).join('')}</div>
+      <div class="tagline">${d.ex.map(e=>{const E=adjEx(e);return `<span class="tag">${E.name} ${E.sets}×${E.reps.split(' ')[0]}</span>`;}).join('')}</div>
       <button class="btn wide" style="margin-top:14px" onclick="openPlayerFromToday()">${allDone?'再次跟练':'开始跟练'}</button>
     `:`
       <div class="big" style="font-size:20px">休息日</div>
@@ -815,7 +881,7 @@ function renderToday(){
   </div>`;
   $('todayWrap').innerHTML=html;
 }
-function wkTrainDone(){const plan=planOf();if(!plan)return 0;return plan.days.filter(d=>d.focus&&d.ex.every(e=>(d.done[e]||0)>=EXLIB[e].sets)).length;}
+function wkTrainDone(){const plan=planOf();if(!plan)return 0;return plan.days.filter(d=>d.focus&&d.ex.every(e=>(d.done[e]||0)>=adjEx(e).sets)).length;}
 function genNow(){const key=curKey();genPlan(person(),key);save();renderTop();go(view.tab);toast('已为 '+pName()+' 生成本周计划');}
 /* 周期对齐：计划所属周若不是本周，自动归档旧周并生成新周（跟随手机实际日期） */
 function ensureWeek(){
@@ -848,10 +914,10 @@ function renderTrain(){
   html+=`<div class="card"><h2>${d.title} <span class="more">${d.date}</span></h2>
     ${d.focus?`<div class="muted" style="margin-bottom:10px">${d.label} · ${d.cardio}</div>
     <div class="exlist">${d.ex.map((e,ei)=>{
-      const E=EXLIB[e],dn=d.done[e]||0,fin=dn>=E.sets;
+      const E=adjEx(e),dn=d.done[e]||0,fin=dn>=E.sets;
       return `<div class="ex ${fin?'done':''}" onclick="openPlayer(${ei})">
         <div class="num">${fin?'✓':ei+1}</div>
-        <div class="info"><b>${E.name}</b><span>${E.sets} 组 × ${E.reps} · 组歇 ${E.rest}s · ${E.mu} · ${dn}/${E.sets}</span></div>
+        <div class="info"><b>${E.name}${E.adjNote?`<span class="adjNote">${E.adjNote}</span>`:''}</b><span>${E.sets} 组 × ${E.reps} · 组歇 ${E.rest}s · ${E.mu} · ${dn}/${E.sets}</span></div>
         <div class="go">${fin?'已完成':'跟练'}</div></div>`;}).join('')}</div>
     <div class="setline"><span>${d.target.kcal} kcal · ${TYPEN[d.type]}日</span><span>点动作进入跟练播放器</span></div>`
     :`<div class="muted">${d.cardio}</div><div class="note" style="margin-top:8px">休息日走低碳（${d.target.c}g），脂肪上调至 ${d.target.f}g，蔬菜 500-800g。</div>`}
@@ -914,7 +980,7 @@ function renderDiet(){
   </div>`;
   $('dietWrap').innerHTML=html;
 }
-function regenMenu(){if(confirm('整周重新搭配？已替换过的也会重排。')){genPlan(person(),DB.cur);save();renderDiet();toast('已整周重排');}}
+function regenMenu(){if(confirm('整周重新搭配？已替换过的也会重排。')){genPlan(person(),curKey());save();renderDiet();toast('已整周重排');}}
 function regenDayMenu(i){regenMeals(i);renderDiet();toast('本日已换一批');}
 
 /* ---------- 拍照记录（当日实际摄入 · 增删改查） ---------- */
@@ -1042,55 +1108,79 @@ function photoDel(ei){
 }
 
 /* ---------- 替换引擎 ---------- */
+/* ---------- 替换引擎 v2：自由编辑整餐（冰箱任意组合） ---------- */
+let MEAL={di:0,mi:0,rows:[]};
 function openSwap(mi){
-  const d=planOf().days[view.day];const m=d.meals[mi];
-  const prIt=m.items.find(it=>FO(it.key).cat==='protein'&&it.key!=='oliveoil');
-  const crIt=m.items.find(it=>FO(it.key).cat==='carb');
-  const pool=POOLS[m.slot];
-  const cands=[];
-  if(prIt&&pool){
-    pool.pr.filter(k=>k!==prIt.key).forEach(k=>{
-      const g=r10(prIt.g*FO(prIt.key).p/FO(k).p);
-      const items=m.items.map(it=>it.key===prIt.key?{key:k,g:g}:it);
-      const tot=sumN(items);
-      cands.push({type:'蛋白',food:k,g:g,tot:tot,items:items});
-    });
-  }
-  if(crIt&&pool){
-    pool.cr.filter(k=>k!==crIt.key).slice(0,3).forEach(k=>{
-      const g=r10(crIt.g*FO(crIt.key).c/FO(k).c);
-      const items=m.items.map(it=>it.key===crIt.key?{key:k,g:g}:it);
-      const tot=sumN(items);
-      cands.push({type:'碳水',food:k,g:g,tot:tot,items:items});
-    });
-  }
-  cands.sort((a,b)=>Math.abs(a.tot.k-m.tot.k)-Math.abs(b.tot.k-m.tot.k));
-  const top=cands.slice(0,6);
-  const stock=k=>DB.fridge.some(f=>f.key===k)?'冰箱有货':'需采购';
-  $('sheet').innerHTML=`<h3>替换 · ${esc(m.dish)}</h3>
-    <div class="sub2">只改这一餐，其余不动；克数按同类等量折算，缺口实时更新。当前本餐 ${m.tot.k} kcal · P ${m.tot.p}g</div>
-    ${top.map((c,ci)=>{const dk=c.tot.k-m.tot.k;const gap=d.gap-dk;
-      return `<div class="opt" onclick="applySwap(${mi},${ci})">
-      <div class="o1"><b>${FO(c.food).n} ${c.g}g（换${c.type}）</b><span>整餐改为：${c.items.map(it=>FO(it.key).n+' '+it.g+'g').join(' · ')} · ${stock(c.food)}</span></div>
-      <div class="o2"><b class="${dk>0?'up':'down'}">热量 ${dk>0?'+':''}${dk}</b><span>缺口 ${gap>=0?'+':''}${gap}</span></div>
-    </div>`;}).join('')}
-    <div class="hr"></div>
-    <div class="note">替换后只影响当天；整餐缺可换种类时，先去「饮食 → 冰箱」补点食材。</div>`;
-  window._swapItems={};
-  top.forEach((c,ci)=>{window._swapItems[ci]=c.items;});
-  openSheet();
+  const d=planOf().days[view.day];if(!d||!d.meals||!d.meals[mi]){toast('这餐没有可编辑内容');return;}
+  const m=d.meals[mi];
+  MEAL={di:view.day,mi:mi,rows:JSON.parse(JSON.stringify(m.items))};
+  mealSheet();
 }
-function applySwap(mi,ci){
-  const d=planOf().days[view.day];const m=d.meals[mi];
-  m.items=window._swapItems[ci];
-  m.tot=sumN(m.items);
-  const pr=m.items.find(it=>FO(it.key).cat==='protein'&&it.key!=='oliveoil');
-  const cr=m.items.find(it=>FO(it.key).cat==='carb');
-  const vg=m.items.find(it=>FO(it.key).cat==='veg');
-  m.dish=(pr?FO(pr.key).n+' + ':'')+FO(cr.key).n+(vg?' + '+FO(vg.key).n:'');
+function mealSheet(){
+  const d=planOf().days[MEAL.di];const m=d.meals[MEAL.mi];
+  const fridgeOpts=DB.fridge.filter(f=>FO(f.key)).map(f=>`<option value="${f.key}">${FO(f.key).n}（${f.stock}g 库存${f.expire?' · 临期':''}）</option>`).join('');
+  $('sheet').innerHTML=`<h3>自由编辑 · ${esc(m.dish||'这一餐')}</h3>
+    <div class="sub2">冰箱里有什么就能搭什么：改食材、改克数、加一样、删一样，热量与全天缺口实时算。</div>
+    <div id="mealRows"></div>
+    <button class="btn ghost wide sm" style="margin:4px 0 10px" onclick="mealAddRow()">+ 加一样食材</button>
+    <div class="hr"></div>
+    <div class="note" id="mealSum"></div>
+    <button class="btn wide" style="margin-top:10px" onclick="mealSave()">保存这一餐</button>
+    <div style="height:50px"></div>`;
+  openSheet();
+  mealRenderRows(fridgeOpts);
+}
+function mealRenderRows(opts){
+  $('mealRows').innerHTML=MEAL.rows.map((r,i)=>`
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
+      <select class="mFood" data-i="${i}" style="flex:2.2;border:1px solid var(--line);border-radius:10px;padding:9px 6px;font-family:inherit;background:#fbfdff;font-size:13px">
+        <option value="">${'选冰箱食材…'}</option>${opts}</select>
+      <input type="number" inputmode="numeric" class="mG" data-i="${i}" placeholder="g" value="${r.g||''}" style="flex:1;min-width:52px;border:1px solid var(--line);border-radius:10px;padding:9px;font-family:inherit;background:#fbfdff">
+      <b class="mK" data-i="${i}" style="flex:none;min-width:58px;text-align:right;font-size:11.5px"></b>
+      <button class="btn sm line" style="flex:none;padding:6px 9px" onclick="mealDelRow(${i})">×</button>
+    </div>`).join('');
+  // 回填已选
+  MEAL.rows.forEach((r,i)=>{const sel=document.querySelector('.mFood[data-i="'+i+'"]');if(sel&&r.key)sel.value=r.key;});
+  document.querySelectorAll('.mFood').forEach(sel=>{
+    sel.onchange=()=>{const i=+sel.dataset.i;const k=sel.value;const f=k?FO(k):null;
+      if(f){MEAL.rows[i]={key:k,g:MEAL.rows[i].g||120};}
+      else{MEAL.rows[i]={key:'',g:MEAL.rows[i].g};}
+      mealSync();};});
+  document.querySelectorAll('.mG').forEach(inp=>{
+    inp.oninput=()=>{const i=+inp.dataset.i;MEAL.rows[i].g=parseFloat(inp.value)||0;mealSync();};});
+  mealSync();
+}
+function mealAddRow(){MEAL.rows.push({key:'',g:120});
+  const opts=DB.fridge.filter(f=>FO(f.key)).map(f=>`<option value="${f.key}">${FO(f.key).n}（${f.stock}g）</option>`).join('');
+  mealRenderRows(opts);}
+function mealDelRow(i){MEAL.rows.splice(i,1);if(!MEAL.rows.length)MEAL.rows.push({key:'',g:120});
+  const opts=DB.fridge.filter(f=>FO(f.key)).map(f=>`<option value="${f.key}">${FO(f.key).n}（${f.stock}g）</option>`).join('');
+  mealRenderRows(opts);}
+function mealSync(){
+  const rows=MEAL.rows.filter(r=>r.key&&r.g>0);
+  const items=rows.map(r=>({key:r.key,g:r.g}));
+  const tot=items.length?sumN(items):{k:0,p:0,c:0,f:0};
+  document.querySelectorAll('.mK').forEach(el=>{const i=+el.dataset.i;const r=MEAL.rows[i];
+    if(r&&r.key&&r.g>0){const f=FO(r.key);el.textContent=Math.round(f.k*r.g/100)+'k';}else el.textContent='—';});
+  const d=planOf().days[MEAL.di];const m=d.meals[MEAL.mi];
+  const dk=tot.k-m.tot.k;
+  const newGap=m.tot.k? (d.target.kcal-(d.actual.k-m.tot.k+tot.k)) : (d.target.kcal-d.actual.k);
+  const sum=$('mealSum');if(sum)sum.innerHTML=`本餐 <b>${tot.k} kcal</b> · 蛋白 ${tot.p}g · 碳水 ${tot.c}g · 脂肪 ${tot.f}g<br>热量变化 ${dk>=0?'+':''}${dk} kcal → 全天缺口 <b>${newGap>=0?'+':''}${newGap} kcal</b>${Math.abs(newGap)>150?' <span style="color:var(--warn)">（偏离目标偏大，注意）</span>':''}`;
+}
+function mealSave(){
+  const items=MEAL.rows.filter(r=>r.key&&r.g>0).map(r=>({key:r.key,g:r.g}));
+  if(!items.length){toast('至少选一样食材并填克数');return;}
+  const d=planOf().days[MEAL.di];const m=d.meals[MEAL.mi];
+  m.items=items;m.tot=sumN(items);m.missing=[];
+  const pr=items.find(it=>FO(it.key).cat==='protein'&&it.key!=='oliveoil');
+  const cr=items.find(it=>FO(it.key).cat==='carb');
+  const vg=items.find(it=>FO(it.key).cat==='veg');
+  const ft=items.find(it=>FO(it.key).cat==='fat');
+  m.dish=[pr?FO(pr.key).n:'',cr?FO(cr.key).n:'',vg?FO(vg.key).n:'',ft?FO(ft.key).n:''].filter(x=>x).join(' + ')||'自由搭配';
+  m.edited=true;
   recalcDay(d);
   save();closeSheet();renderDiet();buzz(15);
-  toast('已替换 · 全天缺口 '+(d.gap>=0?'+':'')+d.gap+' kcal');
+  toast('已保存 · 全天缺口 '+(d.gap>=0?'+':'')+d.gap+' kcal');
 }
 
 /* ---------- 食物库管理（内置可改 + 自定义新增） ---------- */
@@ -1224,7 +1314,7 @@ function openReview(){
   const ck=DB.checkins[curKey()]||{};
   const ws=plan.days.map(d=>ck[d.date]&&ck[d.date].w).filter(x=>x);
   const trainDays=plan.days.filter(d=>d.focus);
-  const doneDays=trainDays.filter(d=>d.ex.every(e=>(d.done[e]||0)>=EXLIB[e].sets)).length;
+  const doneDays=trainDays.filter(d=>d.ex.every(e=>(d.done[e]||0)>=adjEx(e).sets)).length;
   const pOk=plan.days.filter(d=>d.meals&&d.actual.p>=d.target.p*0.95).length;
   const avgGap=plan.days.filter(d=>d.meals).reduce((s,d)=>s+d.gap,0)/7;
   let sug=[];
@@ -1328,11 +1418,16 @@ function buildWeekReport(){
   const p=person();const ck=DB.checkins[curKey()]||{};
   const ws=plan.days.map(d=>ck[d.date]&&ck[d.date].w).filter(x=>x);
   const trainDays=plan.days.filter(d=>d.focus);
-  const doneDays=trainDays.filter(d=>d.ex.every(e=>(d.done[e]||0)>=EXLIB[e].sets)).length;
+  const doneDays=trainDays.filter(d=>d.ex.every(e=>(d.done[e]||0)>=adjEx(e).sets)).length;
   const pOk=plan.days.filter(d=>d.meals&&d.actual&&d.actual.p>=d.target.p*0.95).length;
   const withMeals=plan.days.filter(d=>d.meals);
   const avgGap=withMeals.length?Math.round(withMeals.reduce((s,d)=>s+d.gap,0)/withMeals.length):0;
   const phN=Object.keys(DB.photoLog[curKey()]||{}).reduce((n,k)=>n+(DB.photoLog[curKey()][k]||[]).length,0);
+  // RPE 汇总（已记录的训练日）
+  const rpeDays=plan.days.filter(d=>d.focus&&d.rpe&&Object.keys(d.rpe).length);
+  const allRpe=[];rpeDays.forEach(d=>Object.keys(d.rpe).forEach(k=>allRpe.push(d.rpe[k])));
+  const avgRpe=allRpe.length?Math.round(allRpe.reduce((a,b)=>a+b,0)/allRpe.length*10)/10:null;
+  const hiRpe=allRpe.filter(v=>v>=9).length;
   let sug=null,sugTxt=[];
   if(p.goal==='fat'){
     if(ws.length>=2){const dw=ws[ws.length-1]-ws[0];
@@ -1351,12 +1446,19 @@ function buildWeekReport(){
   if(pOk<5)sugTxt.push('蛋白达标仅 '+pOk+'/7 天：优先把每餐主料吃满，再加蛋白粉补口');
   if(Math.abs(avgGap)>150)sugTxt.push('平均缺口 '+avgGap+' kcal：按食谱吃满，热量差过大反而损失代谢');
   if(phN===0)sugTxt.push('还没用过拍照记录：拍一顿验证实际摄入比计划差多少');
+  if(avgRpe!==null){
+    if(avgRpe>=8.8)sugTxt.push('本周平均 RPE '+avgRpe+'（其中 '+hiRpe+' 次接近力竭）：疲劳在堆积，建议减载一周——每动作 -1 组，重量不减');
+    else if(avgRpe<=6.8)sugTxt.push('本周平均 RPE '+avgRpe+'：整体刺激偏轻，可以再加点重量或次数');
+    else sugTxt.push('本周平均 RPE '+avgRpe+'：强度合适，保持');
+  }else sugTxt.push('跟练结束后顺手记一下 RPE（力竭程度），记满一周就能自动微调计划');
   const body='体重记录 '+ws.length+'/7 天'+
     (ws.length>=2?('（本周 '+(ws[ws.length-1]-ws[0]>=0?'+':'')+(ws[ws.length-1]-ws[0]).toFixed(1)+'kg）'):'')+
-    ' · 训练完成 '+doneDays+'/'+trainDays.length+' · 蛋白达标 '+pOk+'/7 · 平均缺口 '+avgGap+'kcal。\n'+sugTxt.map(x=>'· '+x).join('\n');
+    ' · 训练完成 '+doneDays+'/'+trainDays.length+' · 蛋白达标 '+pOk+'/7 · 平均缺口 '+avgGap+'kcal'+
+    (avgRpe!==null?(' · 平均RPE '+avgRpe):'')+'。\n'+sugTxt.map(x=>'· '+x).join('\n');
+  const adjOpt=sug?{dC:sug.dC,label:'应用调整：碳水 '+(sug.dC>0?'+':'')+sug.dC+'g/日（明天起）'}
+    :(avgRpe!==null&&avgRpe>=8.8?{deload:true,label:'一键减载周：每动作 -1 组（重量不减）'}:null);
   ensureMsg({key:wkKey,type:'report',title:'周报告 · '+(p.goal==='fat'?'减脂':'增肌')+'评估（'+plan.monday.slice(5)+' 周起）',
-    body:body,ts:Date.now(),read:false,
-    adjust:sug?{dC:sug.dC,label:'应用调整：碳水 '+(sug.dC>0?'+':'')+sug.dC+'g/日（明天起）'}:null});
+    body:body,ts:Date.now(),read:false,adjust:adjOpt});
 }
 function msgRun(fn){try{eval(fn);}catch(e){toast('操作失败');}}
 function applyAdjust(dC){
@@ -1393,7 +1495,7 @@ function renderMsg(){
     <div class="msgcard ${m.type} ${m.read?'':'unread'}" onclick="msgRead('${m.key}');this.classList.remove('unread')">
       <div class="mh"><b>${m.title}</b><span>${msgWhen(m.ts)}</span></div>
       <div class="body">${m.body.replace(/\n/g,'<br>')}</div>
-      ${m.adjust?`<div class="acts"><button class="btn sm" onclick="event.stopPropagation();applyAdjust(${m.adjust.dC})">${m.adjust.label}</button></div>`:''}
+      ${m.adjust?`<div class="acts"><button class="btn sm" onclick="event.stopPropagation();${m.adjust.deload?'applyDeload()':'applyAdjust('+m.adjust.dC+')'}">${m.adjust.label}</button></div>`:''}
       ${m.act?`<div class="acts"><button class="btn sm ghost" onclick="event.stopPropagation();msgRun('${m.act.fn.replace(/'/g,"\\'")}')">${m.act.t}</button></div>`:''}
     </div>`).join('')+`<div style="text-align:center;margin:10px 0"><span class="more" style="color:var(--bad);cursor:pointer;font-size:12px" onclick="if(confirm('清空全部消息？')){DB.msgs=[];save();renderMsg();updateBadge();}">清空消息</span></div>`;
 }
@@ -1526,6 +1628,24 @@ function importData(){
     r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.onboarded)throw 0;DB=d;save();location.reload();}catch(e){toast('备份文件格式不对');}};
     r.readAsText(f);};
   inp.click();
+}
+
+/* 会话小结：全天完成且有 RPE 时推送消息 */
+function sessionSummary(){
+  try{
+    const d=curDay();if(!d||!d.focus)return;
+    const allDone=d.ex.every(e=>{(d.done[e]=d.done[e]||0);return true;});
+    const finished=d.ex.every(e=>(d.done[e]||0)>=adjEx(e).sets);
+    if(!finished||!d.rpe||!Object.keys(d.rpe).length)return;
+    const vals=Object.keys(d.rpe).filter(k=>d.ex.includes(k)).map(k=>d.rpe[k]);
+    if(!vals.length)return;
+    const avg=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*10)/10;
+    ensureMsg({key:'session-'+curKey()+'-'+d.date,type:'adjust',
+      title:'训练完成 · '+(d.title||'')+' 平均RPE '+avg,
+      body:(avg>=9?'今天练得很满（平均RPE '+avg+'）：注意睡眠与进食恢复，明天的动作参数已按各动作反馈自动微调。':avg<=7?'今天状态轻松（平均RPE '+avg+'）：已按反馈自动升档，下次同重量争取多做1-2次。':'强度合适（平均RPE '+avg+'），计划参数保持。')+' 已完成动作：'+d.ex.map(e=>EXLIB[e].name).join('、')+'。',
+      ts:Date.now(),read:false});
+    updateBadge();
+  }catch(e){}
 }
 
 /* ---------- 跟练播放器（含动作动画演示） ---------- */
@@ -1668,6 +1788,7 @@ function openPlayerFromToday(){
   openPlayer(0);
 }
 function closePlayer(){
+  sessionSummary();
   stopAnim();
   clearInterval(P.timer);P.timer=null;$('player').classList.remove('on');$('player').classList.remove('restMode');
   document.body.style.overflow='';keepAwake(false);
@@ -1680,7 +1801,7 @@ function keepAwake(on){try{
 }catch(e){}}
 function toggleVoice(){P.voice=!P.voice;$('pVoice').textContent=P.voice?'语音开':'语音关';}
 function say(t){if(!P.voice||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=1.05;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}catch(e){}}
-function exOf(){const k=curDay().ex[P.ex];P.key=k;return EXLIB[k];}
+function exOf(){const k=curDay().ex[P.ex];P.key=k;return adjEx(k);}
 function renderPlayer(){
   const ex=exOf();
   $('pName').textContent=ex.name;
@@ -1713,7 +1834,14 @@ function renderPlayer(){
     stopAnim();$('player').classList.remove('playing');drawStatic(MOT[P.key]?MOT[P.key][0]:'press');
     $('pStepBig').textContent='动作完成';$('pStepDesc').textContent='已完成 '+ex.sets+' 组';$('pTimer').textContent='✓';
     $('pDone').textContent='下一个动作';$('pDone').disabled=false;$('pSkip').textContent='返回计划';
+    // RPE 快速反馈
+    const d=curDay();const rec=d&&d.rpe?d.rpe[P.key]:null;
+    const opts=[[6,'轻松·6'],[7,'可控·7'],[8,'吃力·8'],[9,'力竭前·9'],[10,'力竭·10']];
+    $('pRpe').style.display='flex';
+    $('pRpe').innerHTML=`<span class="lbl">${rec!==null?('已完成 RPE 反馈：'+rec+'（可点改）'):'这个动作感觉如何？记录 RPE，自动调整下次训练'}${ex.adjNote?' · 当前'+ex.adjNote:''}</span>`+
+      opts.map(o=>`<button class="${rec===o[0]?'on':''}" onclick="recordRpe(${o[0]})">${o[1]}</button>`).join('');
   }
+  if(P.mode!=='alldone'){$('pRpe').style.display='none';}
 }
 function primaryAction(){
   const d=curDay(),ex=exOf();
