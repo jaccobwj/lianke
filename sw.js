@@ -1,12 +1,11 @@
 /* 练刻 Service Worker：首次访问后全量缓存，健身房无网也能打开 */
-const CACHE = 'lianke-cache-v9';
+const CACHE = 'lianke-cache-v10';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-v2-180.png',
-  './icon-v2-192.png',
-  './icon-v2-512.png'
+  './icon-v2-192.png'
 ];
 
 self.addEventListener('install', e => {

@@ -142,8 +142,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 .pStepBig{font-size:26px;font-weight:800;letter-spacing:1px}
 .pStepDesc{font-size:13px;color:#93a8c0;margin-top:8px;line-height:1.6}
 .pTimer{position:absolute;right:14px;top:14px;font-size:13px;font-weight:700;color:#cfe3ff;background:rgba(12,25,40,.6);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:4px 11px}
-.pSteps{display:flex;gap:6px;padding:12px 14px 0}
-.pStep{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+.pSteps{display:flex;gap:6px;padding:12px 14px 0;flex-wrap:wrap;justify-content:center}
+.pStep{flex:0 0 14px;height:5px;border-radius:5px;background:rgba(255,255,255,.12);position:relative;overflow:hidden;transition:background .2s}
+.pStep.done{background:#2f7cf6}
+.pStep.cur{background:rgba(255,255,255,.35)}
+.pRepCount{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:11px;color:#8ba0b8}
+.pRingWrap{position:absolute;top:12px;left:12px;width:64px;height:64px}
+.pRingWrap svg{width:64px;height:64px;transform:rotate(-90deg)}
+.pRingWrap .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#cfe3ff;font-variant-numeric:tabular-nums}
 .pStep i{position:absolute;left:0;top:0;height:100%;width:0;background:#5b9bff;transition:width .3s linear}
 .pStep.done i{width:100%;background:#2f7cf6}
 .pSetRow{display:flex;align-items:baseline;justify-content:center;gap:10px;padding:14px 0 4px}
@@ -240,6 +246,11 @@ svg.spark{width:100%;height:80px}
     <button class="pIco" id="pVoice" onclick="toggleVoice()">语音开</button>
   </div>
   <div class="pMedia">
+    <div class="pRingWrap" id="pRingWrap" style="display:none">
+      <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="rgba(12,25,40,.55)" stroke="rgba(255,255,255,.14)" stroke-width="5"/>
+      <circle id="pRingArc" cx="32" cy="32" r="28" fill="none" stroke="#5b9bff" stroke-width="5" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="0"/></svg>
+      <div class="num" id="pRingNum"></div>
+    </div>
     <svg id="pAnim" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"></svg>
     <div class="pPh">
       <div class="pRing" id="pRing"></div>
@@ -583,7 +594,7 @@ function migrate(){
   }
   DB.persons=DB.persons||[];DB.checkins=DB.checkins||{};DB.plans=DB.plans||{};
   DB.photoLog=DB.photoLog||{};DB.foodEdit=DB.foodEdit||{};DB.foodCustom=DB.foodCustom||{};DB.msgs=DB.msgs||[];
-  DB.trainAdj=DB.trainAdj||{};
+  DB.trainAdj=DB.trainAdj||{};DB.water=DB.water||{};
   DB.ver=4;
   if(!DB.fridge||!DB.fridge.length)DB.fridge=DEFAULT_FRIDGE();
 }
@@ -850,7 +861,7 @@ function renderToday(){
       <div class="big" style="font-size:20px">${d.title} · ${TYPEN[d.type]}日</div>
       <div class="muted" style="margin-top:4px">${d.label}</div>
       <div class="bar"><i style="width:${d.ex.length?doneN/d.ex.length*100:0}%"></i></div>
-      <div class="tagline">${d.ex.map(e=>{const E=adjEx(e);return `<span class="tag">${E.name} ${E.sets}×${E.reps.split(' ')[0]}</span>`;}).join('')}</div>
+      <div class="tagline">${d.ex.map(e=>{const E=adjEx(e);return `<span class="tag">${E.name} ${E.sets}组×${repsHigh(E)}次</span>`;}).join('')}</div>
       <button class="btn wide" style="margin-top:14px" onclick="openPlayerFromToday()">${allDone?'再次跟练':'开始跟练'}</button>
     `:`
       <div class="big" style="font-size:20px">休息日</div>
@@ -861,12 +872,14 @@ function renderToday(){
   <div class="card">
     <h2>今日饮食 <span class="more" onclick="go('diet')">看食谱</span></h2>
     <div class="kpis">
-      <div class="kpi"><b>${d.target.kcal}</b><span>目标 kcal</span></div>
-      <div class="kpi ${d.gap>=0?'':''}"><b>${d.actual.k}</b><span>已排 kcal</span></div>
-      <div class="kpi"><b style="color:${Math.abs(d.gap)<=100?'var(--ok)':'var(--warn)'}">${d.gap>=0?'+':''}${d.gap}</b><span>缺口 kcal</span></div>
+      <div class="kpi"><b>${d.actual.p}<small style="font-size:10px;color:var(--sub)">/${d.target.p}</small></b><span>蛋白g</span></div>
+      <div class="kpi"><b>${d.actual.c}<small style="font-size:10px;color:var(--sub)">/${d.target.c}</small></b><span>碳水g</span></div>
+      <div class="kpi"><b>${d.actual.f}<small style="font-size:10px;color:var(--sub)">/${d.target.f}</small></b><span>脂肪g</span></div>
+      <div class="kpi"><b style="color:#2f7cf6">${waterOf(d.date)}<small style="font-size:10px;color:var(--sub)">/${waterGoal()}</small></b><span>饮水ml</span></div>
     </div>
     <div class="bar"><i style="width:${Math.min(100,d.actual.k/d.target.kcal*100)}%"></i></div>
-    <div class="note" style="margin-top:10px">蛋白 ${d.actual.p}/${d.target.p}g ${d.actual.p>=d.target.p*0.95?'✓ 达标':'（偏低）'} · 目标 ${TYPEN[d.type]}：碳 ${d.target.c}g / 脂 ${d.target.f}g</div>
+    <div class="setline" style="border:0;padding:10px 0 0;margin:0"><span>热量 ${d.actual.k}/${d.target.kcal} kcal · 缺口 ${d.gap>=0?'+':''}${d.gap}</span>
+    <span>饮水 <button class="btn sm line" style="padding:3px 9px" onclick="waterAdd(-250)">−</button> ${waterOf(d.date)}ml <button class="btn sm line" style="padding:3px 9px" onclick="waterAdd(250)">＋250</button></span></div>
     ${phToday.n?`<div class="tagline"><span class="tag warn">📷 实际已吃：${phToday.k} kcal · 蛋白 ${phToday.p}g（与目标差 ${d.target.kcal-phToday.k>=0?'+':''}${d.target.kcal-phToday.k}）</span><span class="tag">${phToday.n} 条拍照</span></div>`:'<div class="tagline"><span class="tag">还没拍照记录今日实际 → 饮食页</span></div>'}
   </div>
   <div class="card">
@@ -912,7 +925,7 @@ function renderTrain(){
     <div class="weekstrip">${weekChips(i)}</div>
     <div class="note">高碳对齐腿日，低碳对齐休息日，蛋白每天恒定、分餐间隔 ≤4 小时。</div></div>`;
   html+=`<div class="card"><h2>${d.title} <span class="more">${d.date}</span></h2>
-    ${d.focus?`<div class="muted" style="margin-bottom:10px">${d.label} · ${d.cardio}</div>
+    ${d.focus?`<div class="muted" style="margin-bottom:10px">${d.label} · ${d.cardio} · 约 ${estMin(d)} 分钟</div>
     <div class="exlist">${d.ex.map((e,ei)=>{
       const E=adjEx(e),dn=d.done[e]||0,fin=dn>=E.sets;
       return `<div class="ex ${fin?'done':''}" onclick="openPlayer(${ei})">
@@ -944,10 +957,11 @@ function renderDiet(){
   let html=`<div class="card"><h2>本周食谱 <span class="more" onclick="regenMenu()">整周换一批</span></h2>
     <div class="weekstrip">${weekChips(i)}</div><div class="note">按冰箱库存搭配，临期食材优先用掉。</div></div>`;
   html+=`<div class="card"><h2>周${CN_D[i]} · ${TYPEN[d.type]}日 <span class="more">目标 ${d.target.kcal} kcal</span></h2>
-    <div class="kpis" style="margin-bottom:12px">
-      <div class="kpi"><b>${d.actual.k}</b><span>已排 kcal</span></div>
-      <div class="kpi"><b style="color:${gapOk?'var(--ok)':'var(--warn)'}">${d.gap>=0?'+':''}${d.gap}</b><span>缺口 kcal</span></div>
-      <div class="kpi"><b>${d.actual.p}</b><span>蛋白 g / 目标 ${d.target.p}</span></div>
+    <div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">
+      <div class="kpi"><b>${d.actual.p}<small style="font-size:10px;color:var(--sub)">/${d.target.p}</small></b><span>蛋白g</span></div>
+      <div class="kpi"><b>${d.actual.c}<small style="font-size:10px;color:var(--sub)">/${d.target.c}</small></b><span>碳水g</span></div>
+      <div class="kpi"><b>${d.actual.f}<small style="font-size:10px;color:var(--sub)">/${d.target.f}</small></b><span>脂肪g</span></div>
+      <div class="kpi"><b style="color:${gapOk?'var(--ok)':'var(--warn)'}">${d.gap>=0?'+':''}${d.gap}</b><span>缺口kcal</span></div>
     </div>
     ${d.meals?d.meals.map((m,mi)=>{
       const missTag=(m.missing&&m.missing.length)?m.missing.map(x=>`<span class="missTag">冰箱缺${x}</span>`).join(''):'';
@@ -984,7 +998,93 @@ function regenMenu(){if(confirm('整周重新搭配？已替换过的也会重�
 function regenDayMenu(i){regenMeals(i);renderDiet();toast('本日已换一批');}
 
 /* ---------- 拍照记录（当日实际摄入 · 增删改查） ---------- */
-let PH={editing:null,tmpImg:'',rows:[]};
+/* ---------- 拍照记录（照片+食材强绑定 · 搜索/手输/新建自定义） ---------- */
+let PH={editing:null,tmpImg:'',rows:[],meal:''};
+/* 统一食材行组件：输入框搜索 + 克数 + 热量 + 删除，支持新建自定义 */
+function foodRowHTML(cls,i,r){
+  return `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+    <input class="${cls}N" data-i="${i}" value="${esc(r.name||'')}" placeholder="输入食材名（搜索/新建）" style="flex:2;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 8px;font-family:inherit;background:#fbfdff;font-size:13px">
+    <input type="number" inputmode="numeric" class="${cls}G" data-i="${i}" placeholder="g" value="${r.g||''}" style="flex:none;width:62px;border:1px solid var(--line);border-radius:10px;padding:9px;font-family:inherit;background:#fbfdff">
+    <b class="${cls}K" data-i="${i}" style="flex:none;min-width:56px;text-align:right;font-size:11.5px">${(r.name&&r.k)?Math.round(r.k*(r.g||0)/100)+'k':'—'}</b>
+    <button class="btn sm line" style="flex:none;padding:6px 9px" onclick="${cls==='ph'?'phDelRow':'mealDelRow'}(${i})">×</button>
+  </div><div class="sugBox" id="${cls}Sug${i}" style="margin:-2px 0 8px"></div>`;
+}
+function matchFoods(q){
+  q=(q||'').trim();if(!q)return [];
+  return ALLKEYS().map(k=>({k:k,f:FO(k)})).filter(x=>x.f&&x.f.n&&x.f.n.includes(q)).slice(0,6);
+}
+function bindFoodRows(cls,getRows,refresh,ctxName){
+  document.querySelectorAll('.'+cls+'N').forEach(inp=>{
+    inp.oninput=()=>{const i=+inp.dataset.i;const q=inp.value;
+      const box=document.getElementById(cls+'Sug'+i);
+      if(!q.trim()){box.innerHTML='';getRows()[i].key='';getRows()[i].name=q;refresh();return;}
+      const ms=matchFoods(q);
+      let html=ms.map(m=>`<span class="sugI" data-k="${m.k}" data-n="${esc(m.f.n)}" style="display:inline-block;font-size:12px;background:#eef4ff;border:1px solid #cfe2ff;border-radius:14px;padding:5px 10px;margin:2px;cursor:pointer">${esc(m.f.n)} <i style="font-style:normal;color:#7c8899">${m.f.k}kcal/100g</i></span>`).join('');
+      if(!ms.length||ms.every(m=>m.f.n!==q.trim())){
+        html+=`<span class="sugNew" style="display:inline-block;font-size:12px;background:#f3ecff;border:1px solid #d8c6f5;border-radius:14px;padding:5px 10px;margin:2px;cursor:pointer;color:#6a4db0">＋ 新建自定义「${esc(q.trim())}」</span>`;
+      }
+      box.innerHTML=html;
+      box.querySelectorAll('.sugI').forEach(el=>el.onclick=()=>{
+        const k=el.dataset.k;
+        const f=FO(k);
+        getRows()[i]={key:k,name:f.n,g:getRows()[i].g||120,k:f.k,p:f.p,c:f.c,f:f.f};
+        inp.value=f.name;box.innerHTML='';refresh();
+      });
+      box.querySelectorAll('.sugNew').forEach(el=>el.onclick=()=>{
+        window.__pending={cls:cls,i:i,name:q.trim()};
+        quickNewFood(q.trim());
+      });
+    };
+  });
+  document.querySelectorAll('.'+cls+'G').forEach(inp=>{
+    inp.oninput=()=>{const i=+inp.dataset.i;getRows()[i].g=parseFloat(inp.value)||0;refresh();};
+  });
+}
+/* 新建自定义食物小表单（sheet 内替换，保存后回到上下文） */
+function quickNewFood(name){
+  const m={protein:'蛋白',carb:'碳水',veg:'蔬菜',fat:'脂肪'};
+  $('sheet').innerHTML=`<h3>新建自定义食材 · ${esc(name)}</h3>
+    <div class="sub2">按包装营养表或估值填，保存后自动进入「自定义食材库」并可直接入冰箱。AI 估值可把餐照发给 TeleAgent 对话获得参考。</div>
+    <div class="fgrid">
+      <div class="fld full"><label>分类</label><div class="seg" id="qn_cat">${Object.keys(m).map(c=>`<button data-v="${c}" class="${c==='protein'?'on':''}" onclick="segPick('qn_cat','${c}')">${m[c]}</button>`).join('')}</div></div>
+      <div class="fld"><label>热量 kcal/100g</label><input id="qn_k" type="number" placeholder="120"></div>
+      <div class="fld"><label>蛋白 g</label><input id="qn_p" type="number" step="0.1" placeholder="20"></div>
+      <div class="fld"><label>碳水 g</label><input id="qn_c" type="number" step="0.1" placeholder="2"></div>
+      <div class="fld"><label>脂肪 g</label><input id="qn_f" type="number" step="0.1" placeholder="3"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn wide" onclick="quickNewSave()">保存食材</button>
+      <button class="btn line" onclick="quickNewCancel()">取消</button>
+    </div>
+    <div style="height:50px"></div>`;
+}
+function quickNewCancel(){
+  const pd=window.__pending;
+  if(pd&&pd.cls==='ph')showPhotoSheet(true);
+  else if(pd&&pd.cls==='ml')mealSheet(true);
+  else openFoodLib();
+}
+function quickNewSave(){
+  const pd=window.__pending||{cls:'',i:0,name:'新食材'};
+  const cat=$('qn_cat').querySelector('.on').dataset.v;
+  const k='u'+Date.now();
+  DB.foodCustom[k]={n:pd.name,cat:cat,k:parseFloat($('qn_k').value)||0,p:parseFloat($('qn_p').value)||0,c:parseFloat($('qn_c').value)||0,f:parseFloat($('qn_f').value)||0};
+  save();
+  toast('自定义食材「'+pd.name+'」已创建');
+  if(pd.cls==='ph'){PH.rows[pd.i]={key:k,name:pd.name,g:PH.rows[pd.i].g||120,k:DB.foodCustom[k].k,p:DB.foodCustom[k].p,c:DB.foodCustom[k].c,f:DB.foodCustom[k].f};showPhotoSheet(true);}
+  else if(pd.cls==='ml'){MEAL.rows[pd.i]={key:k,g:MEAL.rows[pd.i].g||120};mealSheet(true);}
+  else if(pd.cls==='lib'){DB.fridge.push({key:k,stock:500,expire:''});save();openFoodLib();toast('已创建并放入冰箱（500g）');}
+  else openFoodLib();
+}
+function waterGoal(){const p=person();return p.sex==='f'?1750:2400;}
+function waterOf(date){const w=(DB.water||{})[curKey()]||{};return w[date]||0;}
+function waterAdd(ml){
+  const key=curKey(),t=dstr(new Date());
+  DB.water[key]=DB.water[key]||{};
+  DB.water[key][t]=Math.max(0,(DB.water[key][t]||0)+ml);
+  save();go('today');
+  if(ml>0&&DB.water[key][t]>=waterGoal())toast('今日饮水已达标');
+}
 function photoEntries(di){const key=curKey();const dd=planOf().days[di];if(!dd||!DB.photoLog[key])return [];return DB.photoLog[key][dd.date]||[];}
 function photoToday(di){const es=photoEntries(di);let k=0,pr=0,c=0,f=0,n=0;
   es.forEach(e=>{e.items.forEach(it=>{k+=it.k*it.g/100;pr+=it.p*it.g/100;c+=it.c*it.g/100;f+=it.f*it.g/100;n++;});});
@@ -993,7 +1093,7 @@ function photoListHTML(di){
   const es=photoEntries(di);
   if(!es.length)return '<div class="note" style="margin-top:8px">今日还没有拍照记录。</div>';
   return es.map((e,ei)=>`<div class="phRow">
-    <img src="${e.img}" alt="">
+    ${e.img?`<img src="${e.img}" alt="">`:'<div style="width:52px;height:52px;border-radius:10px;background:#eef3fa;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px">🍽</div>'}
     <div class="pInfo"><b>${e.meal} · ${e.items.length} 样</b>
       <span>${e.items.map(it=>it.name+' '+it.g+'g').join('，')}</span></div>
     <div class="pK"><b>${Math.round(e.items.reduce((s,it)=>s+it.k*it.g/100,0))}<span> kcal</span></b>
@@ -1002,7 +1102,7 @@ function photoListHTML(di){
   </div>`).join('');
 }
 function openPhotoAdd(){
-  PH={editing:null,tmpImg:'',rows:[{name:'',g:100,k:0,p:0,c:0,f:0}]};
+  PH={editing:null,tmpImg:'',rows:[{key:'',name:'',g:120,k:0,p:0,c:0,f:0}],meal:guessMeal()};
   showPhotoSheet();
 }
 function openPhotoEdit(ei){
@@ -1012,85 +1112,51 @@ function openPhotoEdit(ei){
 }
 function photoPick(){
   const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
-  if('capture' in document.createElement('input'))inp.capture='environment';
   inp.onchange=()=>{const f=inp.files[0];if(!f)return;
     const r=new FileReader();
     r.onload=()=>{const im=new Image();
-      im.onload=()=>{ // 压缩到最长边 640
+      im.onload=()=>{
         const sc=Math.min(1,640/Math.max(im.width,im.height));
         const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
         cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
         PH.tmpImg=cv.toDataURL('image/jpeg',0.62);
-        $('phPrev').src=PH.tmpImg;$('phPrev').style.display='block';
+        const el=$('phPrev');if(el){el.src=PH.tmpImg;el.style.display='block';}
       };
       im.src=r.result;};
     r.readAsDataURL(f);};
   inp.click();
 }
-function showPhotoSheet(){
-  const fridgeOpts=DB.fridge.filter(f=>FO(f.key)).map(f=>`<option value="${esc(FO(f.key).n)}">${FO(f.key).n}（${f.stock}g）</option>`).join('');
-  const customOpts=Object.keys(DB.foodCustom||{}).map(k=>`<option value="${esc(DB.foodCustom[k].n)}">${DB.foodCustom[k].n}（自定义）</option>`).join('');
-  const meal=PH.meal||guessMeal();
+function showPhotoSheet(keepRows){
+  const d=planOf().days[view.day];
   $('sheet').innerHTML=`
-  <h3>${PH.editing===null?'拍照记录 ·':'修改记录 ·'} ${planOf().days[view.day]?'周'+CN_D[view.day]:''}</h3>
-  <div class="sub2">照片存本机；食物选自冰箱库存/自定义库，克数按实际填，热量自动算。</div>
+  <h3>${PH.editing===null?'拍照记录 ·':'修改记录 ·'} ${d?'周'+CN_D[view.day]:''}</h3>
+  <div class="sub2">拍照（餐食/包装）+ 逐样填食材与克数；食材可搜索<strong>手输新建</strong>自定义。想自动估值：把照片发给 TeleAgent 对话，AI 识别后照抄数值。</div>
   <img id="phPrev" class="photoPrev" src="${PH.tmpImg}" style="display:${PH.tmpImg?'block':'none'}">
-  <div class="phAdd" style="padding:10px;margin-bottom:12px" onclick="photoPick()"><b>${PH.tmpImg?'重新拍照':'📷 拍照 / 选图'}</b></div>
+  <div class="phAdd" style="padding:10px;margin-bottom:12px" onclick="photoPick()"><b>${PH.tmpImg?'重新拍照':'📷 拍照留档（可选）'}</b></div>
   <div class="fld full" style="margin-bottom:10px"><label>餐次</label>
-    <div class="seg" id="ph_meal">${['早餐','加餐','午餐','练前','练后','晚餐'].map(mm=>`<button data-v="${mm}" class="${mm===meal?'on':''}" onclick="segPick('ph_meal','${mm}');PH.meal='${mm}'">${mm}</button>`).join('')}</div></div>
-  <div id="phRows"></div>
-  <button class="btn ghost wide sm" style="margin-top:4px" onclick="phAddRow()">+ 加一样食物</button>
+    <div class="seg" id="ph_meal">${['早餐','加餐','午餐','练前','练后','晚餐'].map(mm=>`<button data-v="${mm}" class="${mm===PH.meal?'on':''}" onclick="segPick('ph_meal','${mm}');PH.meal='${mm}'">${mm}</button>`).join('')}</div></div>
+  <div id="phRows">${PH.rows.map((r,i)=>foodRowHTML('ph',i,r)).join('')}</div>
+  <button class="btn ghost wide sm" style="margin:4px 0 10px" onclick="phAddRow()">+ 加一样食材</button>
   <div class="hr"></div>
-  <div class="note" id="phSum" style="margin-bottom:8px"></div>
-  <button class="btn wide" onclick="photoSave()">保存记录</button>`;
-  openSheet();phRenderRows(fridgeOpts+customOpts);
+  <div class="note" id="phSum"></div>
+  <button class="btn wide" onclick="photoSave()">保存记录</button>
+  <div style="height:50px"></div>`;
+  openSheet();
+  bindFoodRows('ph',()=>PH.rows,phSync);
 }
 function guessMeal(){const h=new Date().getHours();if(h<10)return '早餐';if(h<12)return '加餐';if(h<15)return '午餐';if(h<17)return '练前';if(h<20)return '练后';return '晚餐';}
-function phRenderRows(opts){
-  $('phRows').innerHTML=PH.rows.map((r,i)=>`
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
-      <select class="phFood pick" data-i="${i}" style="flex:2;border:1px solid var(--line);border-radius:10px;padding:8px;font-family:inherit;background:#fbfdff">
-        <option value="">选食物…</option>${opts}</select>
-      <input type="number" inputmode="numeric" class="phG" data-i="${i}" placeholder="g" value="${r.g||''}" style="flex:1;width:60px;border:1px solid var(--line);border-radius:10px;padding:8px;font-family:inherit;background:#fbfdff">
-      <b class="phK" data-i="${i}" style="flex:none;min-width:64px;text-align:right;font-size:12px">${r.k?'-'+r.k+'kcal':''}</b>
-      <button class="btn sm line" style="flex:none" onclick="phDelRow(${i})">×</button>
-    </div>`).join('');
-  document.querySelectorAll('.phFood').forEach(sel=>{
-    sel.onchange=()=>{const i=+sel.dataset.i;const nm=sel.value;const f=foodByName(nm);
-      if(f){PH.rows[i]={name:nm,g:PH.rows[i].g||120,k:f.k,p:f.p,c:f.c,f:f.f};}else{PH.rows[i].name='';}
-      phSync();};});
-  document.querySelectorAll('.phG').forEach(inp=>{
-    inp.oninput=()=>{const i=+inp.dataset.i;PH.rows[i].g=parseFloat(inp.value)||0;phSync();};});
-  phSync();
-}
-function phAddRow(){PH.rows.push({name:'',g:100,k:0,p:0,c:0,f:0});showPhotoSheet.refresh=true;
-  // 只重渲染行区，避免文件预览丢失：直接重建行
-  const fridgeOpts=DB.fridge.filter(f=>FO(f.key)).map(f=>`<option value="${esc(FO(f.key).n)}">${FO(f.key).n}（${f.stock}g）</option>`).join('');
-  const customOpts=Object.keys(DB.foodCustom||{}).map(k=>`<option value="${esc(DB.foodCustom[k].n)}">${DB.foodCustom[k].n}（自定义）</option>`).join('');
-  phRenderRows(fridgeOpts+customOpts);
-  // 回填已选
-  PH.rows.forEach((r,i)=>{const sel=document.querySelector('.phFood[data-i="'+i+'"]');if(sel&&r.name)sel.value=r.name;});
-  phSync();}
-function phDelRow(i){PH.rows.splice(i,1);if(!PH.rows.length)PH.rows.push({name:'',g:100,k:0,p:0,c:0,f:0});phAddRow.reflow=1;
-  const fridgeOpts=DB.fridge.filter(f=>FO(f.key)).map(f=>`<option value="${esc(FO(f.key).n)}">${FO(f.key).n}（${f.stock}g）</option>`).join('');
-  const customOpts=Object.keys(DB.foodCustom||{}).map(k=>`<option value="${esc(DB.foodCustom[k].n)}">${DB.foodCustom[k].n}（自定义）</option>`).join('');
-  phRenderRows(fridgeOpts+customOpts);
-  PH.rows.forEach((r,ii)=>{const sel=document.querySelector('.phFood[data-i="'+ii+'"]');if(sel&&r.name)sel.value=r.name;});}
-function foodByName(nm){
-  for(const k of ALLKEYS()){const f=FO(k);if(f&&f.n===nm)return f;}
-  return null;
-}
+function phAddRow(){PH.rows.push({key:'',name:'',g:120,k:0,p:0,c:0,f:0});showPhotoSheet(true);}
+function phDelRow(i){PH.rows.splice(i,1);if(!PH.rows.length)PH.rows.push({key:'',name:'',g:120,k:0,p:0,c:0,f:0});showPhotoSheet(true);}
 function phSync(){
-  let k=0,p=0;
-  PH.rows.forEach(r=>{if(r.name&&r.k){k+=r.k*r.g/100;p+=r.p*r.g/100;}});
-  document.querySelectorAll('.phK').forEach(el=>{const i=+el.dataset.i;const r=PH.rows[i];
-    el.textContent=(r&&r.name)?Math.round(r.k*r.g/100)+' kcal':'';});
-  const sum=$('phSum');if(sum)sum.innerHTML=PH.rows.some(r=>r.name)?`本条共 <b>${Math.round(k)} kcal</b> · 蛋白 <b>${Math.round(p)}g</b>`:'先选食物再填克数';
+  let k=0,pr=0;
+  PH.rows.forEach(r=>{if(r.name&&r.k!==undefined){k+=r.k*r.g/100;pr+=r.p*r.g/100;}});
+  PH.rows.forEach((r,i)=>{const el=document.querySelector('.phK[data-i="'+i+'"]');if(el)el.textContent=(r.name&&r.k)?Math.round(r.k*r.g/100)+'k':'—';});
+  const sum=$('phSum');if(sum)sum.innerHTML=PH.rows.some(r=>r.name)?`本条共 <b>${Math.round(k)} kcal</b> · 蛋白 <b>${Math.round(pr)}g</b>`:'每行：输入食材名（如 鸡胸）→ 点建议 → 填克数';
 }
 function photoSave(){
   const items=PH.rows.filter(r=>r.name&&r.g>0);
-  if(!items.length){toast('至少选一样食物并填克数');return;}
-  if(!PH.tmpImg){toast('拍一张照片（或选图）');return;}
+  if(!items.length){toast('至少填一样食材和克数');return;}
+  if(!PH.tmpImg&&!confirm('这次没拍照，仅记数据？（拍照可留档对比）'))return;
   const key=curKey();const dd=planOf().days[view.day];
   DB.photoLog[key]=DB.photoLog[key]||{};
   DB.photoLog[key][dd.date]=DB.photoLog[key][dd.date]||[];
@@ -1107,7 +1173,6 @@ function photoDel(ei){
   save();renderDiet();toast('已删除');
 }
 
-/* ---------- 替换引擎 ---------- */
 /* ---------- 替换引擎 v2：自由编辑整餐（冰箱任意组合） ---------- */
 let MEAL={di:0,mi:0,rows:[]};
 function openSwap(mi){
@@ -1116,11 +1181,10 @@ function openSwap(mi){
   MEAL={di:view.day,mi:mi,rows:JSON.parse(JSON.stringify(m.items))};
   mealSheet();
 }
-function mealSheet(){
+function mealSheet(keepRows){
   const d=planOf().days[MEAL.di];const m=d.meals[MEAL.mi];
-  const fridgeOpts=DB.fridge.filter(f=>FO(f.key)).map(f=>`<option value="${f.key}">${FO(f.key).n}（${f.stock}g 库存${f.expire?' · 临期':''}）</option>`).join('');
   $('sheet').innerHTML=`<h3>自由编辑 · ${esc(m.dish||'这一餐')}</h3>
-    <div class="sub2">冰箱里有什么就能搭什么：改食材、改克数、加一样、删一样，热量与全天缺口实时算。</div>
+    <div class="sub2">食材可搜索手输、可新建自定义、可加可删，热量与全天缺口实时算；数据源=冰箱库存+自定义库。</div>
     <div id="mealRows"></div>
     <button class="btn ghost wide sm" style="margin:4px 0 10px" onclick="mealAddRow()">+ 加一样食材</button>
     <div class="hr"></div>
@@ -1128,39 +1192,23 @@ function mealSheet(){
     <button class="btn wide" style="margin-top:10px" onclick="mealSave()">保存这一餐</button>
     <div style="height:50px"></div>`;
   openSheet();
-  mealRenderRows(fridgeOpts);
+  mealRenderRows();
 }
-function mealRenderRows(opts){
-  $('mealRows').innerHTML=MEAL.rows.map((r,i)=>`
-    <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
-      <select class="mFood" data-i="${i}" style="flex:2.2;border:1px solid var(--line);border-radius:10px;padding:9px 6px;font-family:inherit;background:#fbfdff;font-size:13px">
-        <option value="">${'选冰箱食材…'}</option>${opts}</select>
-      <input type="number" inputmode="numeric" class="mG" data-i="${i}" placeholder="g" value="${r.g||''}" style="flex:1;min-width:52px;border:1px solid var(--line);border-radius:10px;padding:9px;font-family:inherit;background:#fbfdff">
-      <b class="mK" data-i="${i}" style="flex:none;min-width:58px;text-align:right;font-size:11.5px"></b>
-      <button class="btn sm line" style="flex:none;padding:6px 9px" onclick="mealDelRow(${i})">×</button>
-    </div>`).join('');
-  // 回填已选
-  MEAL.rows.forEach((r,i)=>{const sel=document.querySelector('.mFood[data-i="'+i+'"]');if(sel&&r.key)sel.value=r.key;});
-  document.querySelectorAll('.mFood').forEach(sel=>{
-    sel.onchange=()=>{const i=+sel.dataset.i;const k=sel.value;const f=k?FO(k):null;
-      if(f){MEAL.rows[i]={key:k,g:MEAL.rows[i].g||120};}
-      else{MEAL.rows[i]={key:'',g:MEAL.rows[i].g};}
-      mealSync();};});
-  document.querySelectorAll('.mG').forEach(inp=>{
-    inp.oninput=()=>{const i=+inp.dataset.i;MEAL.rows[i].g=parseFloat(inp.value)||0;mealSync();};});
+function mealRenderRows(){
+  $('mealRows').innerHTML=MEAL.rows.map((r,i)=>{
+    const nr=Object.assign({name:''},r.key?{name:FO(r.key).n}:{});
+    return foodRowHTML('ml',i,Object.assign({},r,nr));
+  }).join('');
+  bindFoodRows('ml',()=>MEAL.rows,mealSync);
   mealSync();
 }
-function mealAddRow(){MEAL.rows.push({key:'',g:120});
-  const opts=DB.fridge.filter(f=>FO(f.key)).map(f=>`<option value="${f.key}">${FO(f.key).n}（${f.stock}g）</option>`).join('');
-  mealRenderRows(opts);}
-function mealDelRow(i){MEAL.rows.splice(i,1);if(!MEAL.rows.length)MEAL.rows.push({key:'',g:120});
-  const opts=DB.fridge.filter(f=>FO(f.key)).map(f=>`<option value="${f.key}">${FO(f.key).n}（${f.stock}g）</option>`).join('');
-  mealRenderRows(opts);}
+function mealAddRow(){MEAL.rows.push({key:'',g:120});mealSheet(true);}
+function mealDelRow(i){MEAL.rows.splice(i,1);if(!MEAL.rows.length)MEAL.rows.push({key:'',g:120});mealSheet(true);}
 function mealSync(){
   const rows=MEAL.rows.filter(r=>r.key&&r.g>0);
   const items=rows.map(r=>({key:r.key,g:r.g}));
   const tot=items.length?sumN(items):{k:0,p:0,c:0,f:0};
-  document.querySelectorAll('.mK').forEach(el=>{const i=+el.dataset.i;const r=MEAL.rows[i];
+  document.querySelectorAll('.mlK').forEach(el=>{const i=+el.dataset.i;const r=MEAL.rows[i];
     if(r&&r.key&&r.g>0){const f=FO(r.key);el.textContent=Math.round(f.k*r.g/100)+'k';}else el.textContent='—';});
   const d=planOf().days[MEAL.di];const m=d.meals[MEAL.mi];
   const dk=tot.k-m.tot.k;
@@ -1186,20 +1234,49 @@ function mealSave(){
 /* ---------- 食物库管理（内置可改 + 自定义新增） ---------- */
 const CATN={protein:'蛋白',carb:'碳水',veg:'蔬菜',fat:'脂肪'};
 function openFoodLib(){
-  const keys=ALLKEYS();
+  const custKeys=Object.keys(DB.foodCustom||{});
   const groups={protein:[],carb:[],veg:[],fat:[]};
-  keys.forEach(k=>{const f=FO(k);if(f&&f.cat)groups[f.cat].push(k);});
-  const row=k=>{const f=FO(k);const cust=DB.foodCustom[k];
+  custKeys.forEach(k=>{const f=DB.foodCustom[k];if(f&&f.cat&&groups[f.cat])groups[f.cat].push(k);});
+  const inFridge=k=>DB.fridge.some(f=>f.key===k);
+  const custRow=k=>{const f=DB.foodCustom[k];const stock=inFridge(k)?(DB.fridge.find(x=>x.key===k).stock+'g 在冰箱'):'未入冰箱';
+    return `<div class="li">
+      <div class="n" style="cursor:pointer" onclick="foodEditOpen('${k}')"><b>${f.n}</b>
+      <span>每100g：${f.k}kcal · 蛋${f.p} 碳${f.c} 脂${f.f} · ${stock}</span></div>
+      ${inFridge(k)
+        ?`<button class="btn sm line" onclick="alert('当前库存 '+(DB.fridge.find(x=>x.key===k).stock)+'g，可在「饮食→冰箱」增减')">冰箱</button>`
+        :`<button class="btn sm ghost" onclick="custToFridge('${k}')">入冰箱</button>`}
+      <button class="btn sm line" onclick="foodEditOpen('${k}')">改值</button>
+      <button class="btn sm danger" onclick="if(confirm('删除「'+DB.foodCustom['${k}'].n+'」？食谱将不再使用它')){delete DB.foodCustom['${k}'];DB.fridge=DB.fridge.filter(f=>f.key!=='${k}');save();openFoodLib();}">删</button>
+    </div>`;};
+  const libKeys=Object.keys(FOODS);
+  const lgroups={protein:[],carb:[],veg:[],fat:[]};
+  libKeys.forEach(k=>{const f=FO(k);if(f&&f.cat&&lgroups[f.cat])lgroups[f.cat].push(k);});
+  const libRow=k=>{const f=FO(k);
     return `<div class="li" style="cursor:pointer" onclick="foodEditOpen('${k}')">
-      <div class="n"><b>${f.n}${cust?'<span style="color:#8a63d2;font-size:10px"> 自定义</span>':''}</b>
+      <div class="n"><b>${f.n}${DB.foodEdit[k]?' <span style="color:var(--warn);font-size:10px">已改</span>':''}</b>
       <span>每100g：${f.k}kcal · 蛋${f.p} 碳${f.c} 脂${f.f}</span></div><div class="k">›</div></div>`;};
-  $('sheet').innerHTML=`<h3>食物库管理</h3>
-    <div class="sub2">改过的值只存在你手机里；食谱与拍照记录都从这里取数。</div>
-    ${Object.keys(CATN).map(c=>`<div class="ptitle">${CATN[c]}（${groups[c].length}）</div>${groups[c].map(row).join('')}`).join('')}
+  $('sheet').innerHTML=`<h3>食材数据管理</h3>
+    <div class="sub2">自定义库独立管理（可入冰箱参与食谱）；内置库仅改数值。两者即为食谱与拍照记录的全部数据源。</div>
+    <div class="ptitle">自定义食材（${custKeys.length}）· 按营养维度</div>
+    ${custKeys.length?Object.keys(CATN).filter(c=>groups[c].length).map(c=>`
+      <div class="note" style="margin:8px 0 2px;font-weight:600;color:#6a4db0">${CATN[c]}（${groups[c].length}）</div>
+      ${groups[c].map(custRow).join('')}`).join(''):'<div class="note" style="margin:6px 0">还没有自定义食材——在拍照记录或编辑餐里输入名字即可随手新建，也可以 <span class="more" style="color:var(--pri);cursor:pointer" onclick="quickNewFromLib()">手动新建</span>。</div>'}
     <div class="hr"></div>
-    <button class="btn ghost wide" onclick="foodAddOpen()">+ 新增自定义食物</button>
+    <button class="btn ghost wide" onclick="quickNewFromLib()">+ 新增自定义食材</button>
+    <div class="hr"></div>
+    <div class="ptitle">内置食材（${libKeys.length} · 点开改数值）</div>
+    ${Object.keys(CATN).map(c=>`<div class="note" style="margin:8px 0 2px;font-weight:600;color:#4a5d75">${CATN[c]}（${lgroups[c].length}）</div>${lgroups[c].map(libRow).join('')}`).join('')}
     <div style="height:66px"></div>`;
   openSheet();
+}
+function quickNewFromLib(){window.__pending={cls:'lib',i:0,name:''};
+  $('sheet').innerHTML=`<h3>新增自定义食材</h3>
+    <div class="fld full" style="margin-bottom:8px"><label>食材名</label><input id="qn2_name" placeholder="例如：山姆即食鸡胸"></div>
+    <button class="btn wide" onclick="window.__pending.name=document.getElementById('qn2_name').value.trim()||'新食材';quickNewFood(window.__pending.name)">下一步：填营养值</button>
+    <div style="height:50px"></div>`;}
+function custToFridge(k){
+  DB.fridge.push({key:k,stock:500,expire:''});save();openFoodLib();
+  toast('「'+DB.foodCustom[k].n+'」已入冰箱（500g），可在「饮食→冰箱」调数量');
 }
 function foodEditOpen(k){
   const f=FO(k);const cust=DB.foodCustom[k];
@@ -1752,19 +1829,18 @@ const PAnim={raf:0,t0:0,step:-1};
 function stopAnim(){if(PAnim.raf)cancelAnimationFrame(PAnim.raf);PAnim.raf=0;}
 function startAnim(){
   stopAnim();
-  const ex=exOf();const s=ex.steps[P.step];
-  if(PAnim.step!==P.step){PAnim.step=P.step;PAnim.t0=performance.now();}
-  const ph=phaseOf(P.step);
   const mo=MOT[P.key]?MOT[P.key][0]:'press';
-  const dur=Math.max(s.t,0.8)*1000;const t0=PAnim.t0;
-  function frame(now){
-    if(P.mode!=='step'){stopAnim();return;}
-    let k;
-    if(ph==='p')k=Math.min((now-t0)/dur,1);
-    else if(ph==='r')k=Math.max(1-(now-t0)/dur,0);
-    else if(ph==='H')k=1-0.04*Math.abs(Math.sin((now-t0)/260));
-    else k=0;
-    drawMotion(mo,k);
+  function kNow(){
+    // 由相位决定插值：离心 0→1（慢）；底部 =1；向心 1→0
+    const ph=REP_PHASES[P.phase];
+    const e=Math.max(0,Math.min(1,1-P.phaseLeft/ph.t));
+    if(P.phase===0)return e;        // 离心：向终点
+    if(P.phase===1)return 1;        // 底部：保持
+    return 1-e;                     // 向心：回起点
+  }
+  function frame(){
+    if(P.mode!=='rep'){stopAnim();return;}
+    drawMotion(mo,kNow());
     PAnim.raf=requestAnimationFrame(frame);
   }
   PAnim.raf=requestAnimationFrame(frame);
@@ -1775,7 +1851,7 @@ function openPlayer(i){
   let d=curDay();
   if(!d){ensureWeek();d=curDay();}
   if(!d||!d.ex||!d.ex[i]){toast('先选一个训练日');return;}
-  P.ex=i;P.set=1;P.step=0;P.mode='ready';P.left=0;PAnim.step=-1;
+  P.ex=i;P.set=1;P.step=0;P.mode='ready';P.left=0;P.rep=1;P.phase=0;P.phaseLeft=0;P.setLeft=0;PAnim.step=-1;
   $('player').classList.add('on');document.body.style.overflow='hidden';keepAwake(true);renderPlayer();
 }
 function openPlayerFromToday(){
@@ -1802,59 +1878,91 @@ function keepAwake(on){try{
 function toggleVoice(){P.voice=!P.voice;$('pVoice').textContent=P.voice?'语音开':'语音关';}
 function say(t){if(!P.voice||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=1.05;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}catch(e){}}
 function exOf(){const k=curDay().ex[P.ex];P.key=k;return adjEx(k);}
+/* ---------- 逐次跟练节奏引擎（Keep/训记式）：每次=离心3s+底部1s+向心2s，组内倒计时环 ---------- */
+const REP_PHASES=[{n:'离心',t:3},{n:'底部',t:1},{n:'向心',t:2}];
+const REP_T=REP_PHASES.reduce((s,x)=>s+x.t,0);
+function repsHigh(ex){const m=String(ex.reps).match(/(\d+)-(\d+)/);if(m)return +m[2];const m1=String(ex.reps).match(/^(\d+)/);return m1?+m1[1]:10;}
+function exEst(ex){return ex.sets*(repsHigh(ex)*REP_T+ex.rest)+2;}
+function estMin(day){if(!day||!day.focus)return 0;const t=day.ex.reduce((s,k)=>s+exEst(adjEx(k)),0)+8*60;return Math.round(t/60);}
+
+function markDone(d,ex){
+  d.done[d.ex[P.ex]]=Math.max(d.done[d.ex[P.ex]]||0,P.set);save();
+}
 function renderPlayer(){
   const ex=exOf();
   $('pName').textContent=ex.name;
-  $('pSteps').innerHTML=ex.steps.map((s,i)=>`<div class="pStep ${i<P.step||P.mode==='alldone'?'done':''}" id="pst${i}"><i></i></div>`).join('');
+  const N=repsHigh(ex);
+  // 步骤条 = 本次进度点（一组 N 次太多时稀疏显示）
+  const showN=Math.min(N,12);
+  const stepHTML=(P.mode==='rep')?Array.from({length:showN},(_,i)=>{
+    const repIdx=Math.round(i*(N-1)/(showN-1))+1;
+    const cls=P.rep>repIdx?'pStep done':(P.rep===repIdx?'pStep cur':'pStep');
+    return `<div class="${cls}"></div>`;
+  }).join(''):'';
+  $('pSteps').innerHTML=stepHTML+((P.mode==='rep')?`<div class="pRepCount" style="position:static;width:100%">第 ${Math.min(P.rep,N)} / ${N} 次</div>`:'');
   $('pReps').textContent=ex.reps;
   $('pCue').textContent='要点：'+ex.cue;
-  const en=$('pDone').disabled;
   if(P.mode==='ready'){
-    $('pStepBig').textContent=ex.steps[0].n;$('pStepDesc').textContent=ex.steps[0].d+' · 点「开始」后跟随动画节奏做';
-    $('pTimer').textContent=ex.steps[0].t+'s';$('pSet').textContent='第 1 / '+ex.sets+' 组';
-    $('pDone').textContent='开始';$('pDone').disabled=false;$('pSkip').textContent='下一动作';
+    $('pStepBig').textContent='准备开始';$('pStepDesc').textContent='每组 '+N+' 次 · 单次节奏：离心 3 秒 → 底部 1 秒 → 向心 2 秒 · 记得先做热身';
+    $('pTimer').textContent='—';$('pSet').textContent='第 1 / '+ex.sets+' 组 · 本组约 '+(2+N*6)+' 秒';
+    $('pDone').textContent='开始第 1 组';$('pDone').disabled=false;$('pSkip').textContent='下一个动作';
+    $('pRingWrap').style.display='none';
     stopAnim();$('player').classList.remove('playing');drawStatic(MOT[P.key]?MOT[P.key][0]:'press');
-  }else if(P.mode==='step'){
-    const s=ex.steps[P.step];
-    $('pStepBig').textContent=s.n;$('pStepDesc').textContent=s.d;$('pTimer').textContent=Math.max(P.left,0)+'s';
-    $('pSet').textContent='第 '+P.set+' / '+ex.sets+' 组';$('pDone').textContent='完成本组';$('pDone').disabled=false;$('pSkip').textContent='下一动作';
-    const bar=document.querySelector('#pst'+P.step+' i');if(bar)bar.style.width=((s.t-P.left)/s.t*100)+'%';
+  }else if(P.mode==='rep'){
+    const ph=REP_PHASES[P.phase];
+    $('pStepBig').textContent='第 '+Math.min(P.rep,N)+' / '+N+' 次 · '+ph.n;
+    $('pStepDesc').textContent=ph.n==='离心'?'3 秒慢放，感受目标肌拉长':(ph.n==='底部'?'保持张力不停顿':'发力 2 秒回到起始');
+    $('pTimer').textContent=ph.n+' '+Math.max(P.phaseLeft,0)+'s';
+    $('pSet').textContent='第 '+P.set+' / '+ex.sets+' 组';
+    $('pDone').textContent='完成本组';$('pDone').disabled=false;$('pSkip').textContent='跳过休息';
+    // 倒计时环
+    const left=Math.max(0,P.setLeft);
+    $('pRingWrap').style.display='block';
+    $('pRingNum').textContent=Math.ceil(left/60)>=1?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):left;
+    const T=2+N*REP_T;
+    $('pRingArc').style.strokeDashoffset=String(175.9*(1-left/T));
     $('player').classList.add('playing');
     startAnim();
-  }else if(P.mode==='setdone'){
-    stopAnim();$('player').classList.remove('playing');drawStatic(MOT[P.key]?MOT[P.key][0]:'press');
-    $('pStepBig').textContent='本组完成';$('pStepDesc').textContent='点「完成本组」进入休息';$('pTimer').textContent='✓';
-    $('pDone').textContent='完成本组';$('pDone').disabled=false;$('pSkip').textContent='下一动作';
   }else if(P.mode==='rest'){
     stopAnim();$('player').classList.remove('playing');drawStatic(MOT[P.key]?MOT[P.key][0]:'press');
+    $('pRingWrap').style.display='none';
     $('pStepBig').textContent=Math.max(P.restLeft,0)+'';
-    $('pStepDesc').textContent='组间休息 · 呼吸放松，能完成下一组就是对的组歇';
-    $('pTimer').textContent='休息';$('pSet').textContent='休息中';$('pDone').textContent='休息中…';$('pDone').disabled=true;$('pSkip').textContent='跳过休息';
-  }else{
+    $('pStepDesc').textContent='组间休息 · 下组还有 '+ex.rest+' 秒准备 · 能完成下一组就是对的组歇';
+    $('pTimer').textContent='休息';$('pSet').textContent='休息中 · 第 '+(P.set+1)+' / '+ex.sets+' 组待开始';
+    $('pDone').textContent='休息中…';$('pDone').disabled=true;$('pSkip').textContent='跳过休息';
+  }else if(P.mode==='alldone'){
     stopAnim();$('player').classList.remove('playing');drawStatic(MOT[P.key]?MOT[P.key][0]:'press');
-    $('pStepBig').textContent='动作完成';$('pStepDesc').textContent='已完成 '+ex.sets+' 组';$('pTimer').textContent='✓';
+    $('pRingWrap').style.display='none';
+    $('pStepBig').textContent='动作完成';$('pStepDesc').textContent='已完成 '+ex.sets+' 组 · 实际容量 '+ex.sets*N+' 次';$('pTimer').textContent='✓';
     $('pDone').textContent='下一个动作';$('pDone').disabled=false;$('pSkip').textContent='返回计划';
-    // RPE 快速反馈
     const d=curDay();const rec=d&&d.rpe?d.rpe[P.key]:null;
     const opts=[[6,'轻松·6'],[7,'可控·7'],[8,'吃力·8'],[9,'力竭前·9'],[10,'力竭·10']];
     $('pRpe').style.display='flex';
     $('pRpe').innerHTML=`<span class="lbl">${rec!==null?('已完成 RPE 反馈：'+rec+'（可点改）'):'这个动作感觉如何？记录 RPE，自动调整下次训练'}${ex.adjNote?' · 当前'+ex.adjNote:''}</span>`+
       opts.map(o=>`<button class="${rec===o[0]?'on':''}" onclick="recordRpe(${o[0]})">${o[1]}</button>`).join('');
+    return;
   }
-  if(P.mode!=='alldone'){$('pRpe').style.display='none';}
+  $('pRpe').style.display='none';
+}
+function startSet(){
+  const ex=exOf();const N=repsHigh(ex);
+  P.mode='rep';P.rep=1;P.phase=0;P.phaseLeft=REP_PHASES[0].t;
+  P.setLeft=2+N*REP_T; // 整组预估时长（含2s准备）
+  say('第 '+P.set+' 组，'+N+' 次');
+  startTick();renderPlayer();
 }
 function primaryAction(){
-  const d=curDay(),ex=exOf();
-  if(P.mode==='ready'){P.mode='step';P.step=0;P.left=ex.steps[0].t;say('第 1 组，'+ex.reps);startTick();renderPlayer();return;}
-  if(P.mode==='step'||P.mode==='setdone'){
-    d.done[d.ex[P.ex]]=Math.max(d.done[d.ex[P.ex]]||0,P.set);save();buzz([18,40,18]);
+  const d=curDay(),ex=exOf();const N=repsHigh(ex);
+  if(P.mode==='ready'){startSet();return;}
+  if(P.mode==='rep'){ // 提前完成本组
+    markDone(d,ex);buzz([18,40,18]);
     if(P.set<ex.sets){P.mode='rest';P.restLeft=ex.rest;$('player').classList.add('restMode');say('休息 '+ex.rest+' 秒');}
     else{P.mode='alldone';$('player').classList.remove('restMode');say('动作完成');}
     renderPlayer();return;
   }
   if(P.mode==='alldone'){
-    const dd=d.ex;
-    if(P.ex<dd.length-1){openPlayer(P.ex+1);}else{closePlayer();toast('今日训练全部完成，记得练后 30 分钟内进食');}
+    if(P.ex<d.ex.length-1){openPlayer(P.ex+1);}
+    else{closePlayer();toast('今日训练全部完成，记得练后 30 分钟内进食');}
   }
 }
 function skipAction(){
@@ -1863,18 +1971,28 @@ function skipAction(){
   if(P.ex<d.ex.length-1){openPlayer(P.ex+1);}else{closePlayer();}
 }
 function endRest(){
-  const ex=exOf();P.set++;P.step=0;P.left=ex.steps[0].t;P.mode='step';
+  const ex=exOf();
+  P.set++;
   $('player').classList.remove('restMode');$('pDone').disabled=false;buzz(30);
-  say('第 '+P.set+' 组，'+ex.reps);renderPlayer();
+  startSet();
 }
 function startTick(){
   clearInterval(P.timer);
   P.timer=setInterval(()=>{
-    if(P.mode==='step'){
-      P.left--;
-      if(P.left<=0){const ex=exOf();
-        if(P.step<ex.steps.length-1){P.step++;P.left=ex.steps[P.step].t;buzz(12);say(ex.steps[P.step].n);}
-        else{P.mode='setdone';buzz(30);say('本组完成');}
+    if(P.mode==='rep'){
+      P.phaseLeft--;P.setLeft--;
+      if(P.phaseLeft<=0){
+        if(P.phase<REP_PHASES.length-1){P.phase++;P.phaseLeft=REP_PHASES[P.phase].t;buzz(10);}
+        else{ // 本次完成，进入下一次
+          const ex=exOf();const N=repsHigh(ex);
+          if(P.rep<N){P.rep++;P.phase=0;P.phaseLeft=REP_PHASES[0].t;P.setLeft+=0;buzz(18);
+            if(N-P.rep<3)say(String(P.rep));}
+          else{ // 本组次数做完 → 自动记组并进休息
+            markDone(curDay(),ex);buzz([18,40,18]);P.mode='setdone';
+            if(P.set<ex.sets){P.mode='rest';P.restLeft=ex.rest;$('player').classList.add('restMode');say('本组完成，休息 '+ex.rest+' 秒');}
+            else{P.mode='alldone';$('player').classList.remove('restMode');say('动作完成');}
+          }
+        }
       }
       renderPlayer();
     }else if(P.mode==='rest'){
