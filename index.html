@@ -972,19 +972,8 @@ function renderDiet(){
       <div class="k">${m.tot.k}<span>P ${m.tot.p}g</span></div>
       <div class="sw" onclick="openSwap(${mi})">替换</div>
     </div>`;}).join(''):'<div class="note">本日未安排</div>'}
-    <div class="setline"><span>碳 ${d.actual.c||'—'}g · 脂 ${d.target.f}g 档</span><span><span class="more" onclick="regenDayMenu(${i})" style="color:var(--pri);cursor:pointer">本日换一批</span></span></div>
-  </div>`;
-  // 今日实际 · 拍照记录
-  const todayI=photoToday(view.day);
-  html+=`<div class="card"><h2>当日实际 · 拍照记录 <span class="muted" style="font-size:11px;font-weight:400">计划=建议，实际=你真吃的</span></h2>
-    <div class="kpis" style="margin-bottom:10px">
-      <div class="kpi"><b>${todayI.k}</b><span>实际 kcal</span></div>
-      <div class="kpi"><b>${todayI.p}</b><span>实际蛋白 g</span></div>
-      <div class="kpi"><b style="color:${(d.target.kcal-todayI.k)>=-200?'var(--ok)':'var(--warn)'}">${d.target.kcal-todayI.k>=0?'+':''}${d.target.kcal-todayI.k}</b><span>与目标差</span></div>
-    </div>
-    <div class="phAdd" onclick="openPhotoAdd()"><span class="ic">📷</span><b>拍了这餐吃什么</b>
-      <span class="muted" style="margin-top:2px">拍照/选图 · 填克数 · 自动算热量（手动可改）</span></div>
-    <div id="photoList">${photoListHTML(view.day)}</div>
+    <div class="setline"><span>碳 ${d.actual.c||'—'}g · 脂 ${d.target.f}g 档 · <b style="font-weight:600">实际（拍照）：${photoToday(i).k} kcal / ${photoToday(i).p}g 蛋白 · ${photoToday(i).n} 条</b></span><span><span class="more" onclick="regenDayMenu(${i})" style="color:var(--pri);cursor:pointer">本日换一批</span></span></div>
+    <div class="note" style="margin-top:6px">计划与实际都在每餐的「替换」里管理：改食谱、拍照记这餐实际，一个入口。</div>
   </div>`;
   // 冰箱
   html+=`<div class="card"><h2>冰箱库存 <span class="more" onclick="openFridge()">管理</span></h2>
@@ -1040,17 +1029,59 @@ function bindFoodRows(cls,getRows,refresh,ctxName){
     inp.oninput=()=>{const i=+inp.dataset.i;getRows()[i].g=parseFloat(inp.value)||0;refresh();};
   });
 }
+/* 常见食物营养参考库（每100g）——新建自定义时自动预填，免手输 */
+const PRESETS={
+  '烧鸭':{cat:'protein',k:238,p:19,c:0,f:17},'即食鸡胸':{cat:'protein',k:118,p:23,c:2,f:2.5},
+  '鸡胸肉肠':{cat:'protein',k:116,p:14,c:6,f:5},'牛肉丸':{cat:'protein',k:124,p:13,c:8,f:5},
+  '牛腩':{cat:'protein',k:332,p:17,c:1,f:28},'肥牛卷':{cat:'protein',k:288,p:14,c:1,f:26},
+  '猪排骨':{cat:'protein',k:278,p:17,c:0,f:22},'五花肉':{cat:'protein',k:568,p:9,c:0,f:59},
+  '羊里脊':{cat:'protein',k:118,p:20,c:2,f:4},'鳕鱼':{cat:'protein',k:88,p:17,c:0,f:2},
+  '金枪鱼罐头':{cat:'protein',k:116,p:26,c:0,f:1},'蛋白棒':{cat:'protein',k:350,p:33,c:32,f:10},
+  '腐竹':{cat:'protein',k:461,p:45,c:22,f:22},'豆腐丝':{cat:'protein',k:203,p:21,c:8,f:11},
+  '鸡胸肉丸':{cat:'protein',k:112,p:14,c:6,f:4.5},'虾仁滑':{cat:'protein',k:96,p:16,c:5,f:2},
+  '燕麦奶':{cat:'carb',k:45,p:1,c:7,f:1.5},'豆浆':{cat:'carb',k:31,p:3,c:1.2,f:1.6},
+  '全麦贝果':{cat:'carb',k:250,p:10,c:49,f:1.5},'紫薯':{cat:'carb',k:106,p:1.3,c:24,f:0.2},
+  '南瓜':{cat:'carb',k:23,p:1,c:5,f:0.1},'山药':{cat:'carb',k:57,p:1.9,c:12,f:0.2},
+  '藜麦饭':{cat:'carb',k:120,p:4.4,c:21,f:1.9},'螺蛳粉':{cat:'carb',k:170,p:6,c:28,f:4.5},
+  '燕麦麸皮':{cat:'carb',k:330,p:15,c:48,f:7},'糯米饭':{cat:'carb',k:116,p:2.5,c:25,f:0.3},
+  '花生酱':{cat:'fat',k:588,p:25,c:20,f:47},'黑巧克力':{cat:'fat',k:592,p:10,c:24,f:48},
+  '芝士片':{cat:'fat',k:328,p:17,c:6,f:26},'黄油':{cat:'fat',k:888,p:1,c:1,f:98},
+  '腰果':{cat:'fat',k:553,p:18,c:30,f:44},'沙拉酱':{cat:'fat',k:680,p:1,c:2,f:74},
+  '魔芋爽':{cat:'veg',k:28,p:1,c:6,f:0.9},'海带丝':{cat:'veg',k:15,p:1,c:3,f:0.1}
+};
+const CAT_DEF={protein:{k:120,p:20,c:2,f:4},carb:{k:140,p:4,c:30,f:1},fat:{k:600,p:10,c:15,f:55},veg:{k:30,p:1.5,c:5,f:0.2}};
+const CAT_KW=[[/肠|丸|肉|鱼|虾|蛋|鸡|牛|鸭|排|蟹|贝|干|豆|奶昔|protein/,'protein'],
+  [/面|粉|饭|包|饼|麦|米|薯|玉米|粥|粽|馒头|奶$|浆|蕉/,'carb'],
+  [/油|酱|脂|坚果|花生|芝麻|芝士|巧克力|奶油|培根/,'fat'],
+  [/菜|瓜|笋|茄|芽|菌|萝卜|白菜|生菜|西兰花|番茄|黄瓜/,'veg']];
+function guessNutri(name){
+  name=(name||'').trim();
+  if(PRESETS[name])return Object.assign({src:'参考库·'+name,nm:name},PRESETS[name]);
+  for(const k of ALLKEYS()){const f=FO(k);if(f&&f.n===name)return {cat:f.cat,k:f.k,p:f.p,c:f.c,f:f.f,src:'内置库·'+f.n,nm:f.n};}
+  // 模糊：字符重合度
+  let best=null,bs=0;
+  for(const nm in PRESETS){
+    let hit=0;for(const ch of name){if(nm.includes(ch))hit++;}
+    const sc=hit/Math.max(name.length,nm.length);
+    if(sc>bs){bs=sc;best=nm;}
+  }
+  if(best&&bs>=0.4)return Object.assign({src:'近似·'+best,nm:best},PRESETS[best]);
+  let cat='protein';
+  for(const [re,c] of CAT_KW){if(re.test(name)){cat=c;break;}}
+  return Object.assign({cat:cat,src:'按类估算（请核对）'},CAT_DEF[cat]);
+}
 /* 新建自定义食物小表单（sheet 内替换，保存后回到上下文） */
 function quickNewFood(name){
   const m={protein:'蛋白',carb:'碳水',veg:'蔬菜',fat:'脂肪'};
+  const g=guessNutri(name);
   $('sheet').innerHTML=`<h3>新建自定义食材 · ${esc(name)}</h3>
-    <div class="sub2">按包装营养表或估值填，保存后自动进入「自定义食材库」并可直接入冰箱。AI 估值可把餐照发给 TeleAgent 对话获得参考。</div>
+    <div class="sub2">营养值已按内置数据库自动识别（${esc(g.src)}），只管核对/微调；克数在食材行里填。</div>
     <div class="fgrid">
-      <div class="fld full"><label>分类</label><div class="seg" id="qn_cat">${Object.keys(m).map(c=>`<button data-v="${c}" class="${c==='protein'?'on':''}" onclick="segPick('qn_cat','${c}')">${m[c]}</button>`).join('')}</div></div>
-      <div class="fld"><label>热量 kcal/100g</label><input id="qn_k" type="number" placeholder="120"></div>
-      <div class="fld"><label>蛋白 g</label><input id="qn_p" type="number" step="0.1" placeholder="20"></div>
-      <div class="fld"><label>碳水 g</label><input id="qn_c" type="number" step="0.1" placeholder="2"></div>
-      <div class="fld"><label>脂肪 g</label><input id="qn_f" type="number" step="0.1" placeholder="3"></div>
+      <div class="fld full"><label>分类（已自动）</label><div class="seg" id="qn_cat">${Object.keys(m).map(c=>`<button data-v="${c}" class="${c===g.cat?'on':''}" onclick="segPick('qn_cat','${c}')">${m[c]}</button>`).join('')}</div></div>
+      <div class="fld"><label>热量 kcal/100g</label><input id="qn_k" type="number" value="${g.k}"></div>
+      <div class="fld"><label>蛋白 g</label><input id="qn_p" type="number" step="0.1" value="${g.p}"></div>
+      <div class="fld"><label>碳水 g</label><input id="qn_c" type="number" step="0.1" value="${g.c}"></div>
+      <div class="fld"><label>脂肪 g</label><input id="qn_f" type="number" step="0.1" value="${g.f}"></div>
     </div>
     <div style="display:flex;gap:8px;margin-top:12px">
       <button class="btn wide" onclick="quickNewSave()">保存食材</button>
@@ -1102,12 +1133,13 @@ function photoListHTML(di){
   </div>`).join('');
 }
 function openPhotoAdd(){
-  PH={editing:null,tmpImg:'',rows:[{key:'',name:'',g:120,k:0,p:0,c:0,f:0}],meal:guessMeal()};
+  const from=PH.from||'';
+  PH={editing:null,tmpImg:'',rows:[{key:'',name:'',g:120,k:0,p:0,c:0,f:0}],meal:guessMeal(),from:from};
   showPhotoSheet();
 }
 function openPhotoEdit(ei){
   const e=photoEntries(view.day)[ei];if(!e)return;
-  PH={editing:ei,tmpImg:e.img,rows:JSON.parse(JSON.stringify(e.items)),meal:e.meal};
+  PH={editing:ei,tmpImg:e.img,rows:JSON.parse(JSON.stringify(e.items)),meal:e.meal,from:PH.from||''};
   showPhotoSheet();
 }
 function photoPick(){
@@ -1165,12 +1197,14 @@ function photoSave(){
   else DB.photoLog[key][dd.date][PH.editing]=entry;
   save();closeSheet();renderDiet();
   toast(PH.editing===null?'已记录':'已修改');
+  if(PH.from==='meal'&&MEAL.di!==undefined){PH.from='';openSwap(MEAL.mi);}
 }
 function photoDel(ei){
   const dd=planOf().days[view.day];
   if(!confirm('删除这条拍照记录？'))return;
   DB.photoLog[curKey()][dd.date].splice(ei,1);
   save();renderDiet();toast('已删除');
+  if(MEAL.di!==undefined&&MEAL.di===view.day){openSwap(MEAL.mi);}
 }
 
 /* ---------- 替换引擎 v2：自由编辑整餐（冰箱任意组合） ---------- */
@@ -1183,16 +1217,27 @@ function openSwap(mi){
 }
 function mealSheet(keepRows){
   const d=planOf().days[MEAL.di];const m=d.meals[MEAL.mi];
+  const act=photoToday(MEAL.di);
   $('sheet').innerHTML=`<h3>自由编辑 · ${esc(m.dish||'这一餐')}</h3>
-    <div class="sub2">食材可搜索手输、可新建自定义、可加可删，热量与全天缺口实时算；数据源=冰箱库存+自定义库。</div>
+    <div class="sub2">上=计划食谱（可搜索手输、新建自定义、加减改），下=这餐实际吃了什么。</div>
     <div id="mealRows"></div>
     <button class="btn ghost wide sm" style="margin:4px 0 10px" onclick="mealAddRow()">+ 加一样食材</button>
     <div class="hr"></div>
     <div class="note" id="mealSum"></div>
-    <button class="btn wide" style="margin-top:10px" onclick="mealSave()">保存这一餐</button>
+    <button class="btn wide" style="margin-top:10px" onclick="mealSave()">保存这一餐的计划</button>
+    <div class="hr"></div>
+    <div class="ptitle" style="margin-top:4px">这餐实际 · 拍照记录 <span class="muted" style="font-size:11px;font-weight:400">（当日共 ${act.n} 条 · ${act.k} kcal · 蛋白 ${act.p}g）</span></div>
+    <div id="mealPhotos">${photoListHTML(MEAL.di)}</div>
+    <button class="btn ghost wide sm" onclick="openPhotoAddFromMeal()">📷 拍照记录这餐实际</button>
     <div style="height:50px"></div>`;
   openSheet();
   mealRenderRows();
+}
+const SLOT_MEAL={breakfast:'早餐',lunch:'午餐',pre:'练前',post:'练后',dinner:'晚餐',snack:'加餐',snack2:'加餐'};
+function openPhotoAddFromMeal(){
+  PH.from='meal';
+  openPhotoAdd();
+  PH.meal=SLOT_MEAL[MEAL.mi!==undefined?planOf().days[MEAL.di].meals[MEAL.mi].slot:'']||guessMeal();
 }
 function mealRenderRows(){
   $('mealRows').innerHTML=MEAL.rows.map((r,i)=>{
@@ -1774,72 +1819,97 @@ function poseLerp(M,k){
   const L=(a,b)=>[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e];
   const o={};Object.keys(M.f0).forEach(key=>{o[key]=L(M.f0[key],M.f1[key]);});return o;
 }
-function drawMotion(mo,k){
-  const M=MOTA[mo];if(!M){$('pAnim').innerHTML='';return;}
-  const q=poseLerp(M,k);const sv=$('pAnim');
-  let g='<line class="gnd" x1="12" y1="94.5" x2="88" y2="94.5"/>';
-  if(M.v==='s'){
-    g+='<circle class="hd" cx="'+q.hd[0]+'" cy="'+q.hd[1]+'" r="6.2"/>';
-    g+='<line class="ln" x1="'+q.nk[0]+'" y1="'+q.nk[1]+'" x2="'+q.hp[0]+'" y2="'+q.hp[1]+'"/>';
-    g+='<line class="ln" x1="'+q.nk[0]+'" y1="'+q.nk[1]+'" x2="'+q.el[0]+'" y2="'+q.el[1]+'"/>';
-    g+='<line class="ln" x1="'+q.el[0]+'" y1="'+q.el[1]+'" x2="'+q.ha[0]+'" y2="'+q.ha[1]+'"/>';
-    g+='<line class="ln" x1="'+q.hp[0]+'" y1="'+q.hp[1]+'" x2="'+q.kn[0]+'" y2="'+q.kn[1]+'"/>';
-    g+='<line class="ln" x1="'+q.kn[0]+'" y1="'+q.kn[1]+'" x2="'+q.ft[0]+'" y2="'+q.ft[1]+'"/>';
-    [q.nk,q.hp,q.el,q.kn].forEach(function(j){g+='<circle class="jt" cx="'+j[0]+'" cy="'+j[1]+'" r="1.4"/>';});
-  }else{
-    g+='<circle class="hd" cx="'+q.hd[0]+'" cy="'+q.hd[1]+'" r="6.2"/>';
-    g+='<line class="ln" x1="'+q.nk[0]+'" y1="'+q.nk[1]+'" x2="'+q.hp[0]+'" y2="'+q.hp[1]+'"/>';
-    g+='<line class="ln" x1="'+q.nk[0]+'" y1="'+q.nk[1]+'" x2="'+q.eL[0]+'" y2="'+q.eL[1]+'"/><line class="ln" x1="'+q.eL[0]+'" y1="'+q.eL[1]+'" x2="'+q.hL[0]+'" y2="'+q.hL[1]+'"/>';
-    g+='<line class="ln" x1="'+q.nk[0]+'" y1="'+q.nk[1]+'" x2="'+q.eR[0]+'" y2="'+q.eR[1]+'"/><line class="ln" x1="'+q.eR[0]+'" y1="'+q.eR[1]+'" x2="'+q.hR[0]+'" y2="'+q.hR[1]+'"/>';
-    g+='<line class="ln" x1="'+q.hp[0]+'" y1="'+q.hp[1]+'" x2="'+q.kL[0]+'" y2="'+q.kL[1]+'"/><line class="ln" x1="'+q.kL[0]+'" y1="'+q.kL[1]+'" x2="'+q.fL[0]+'" y2="'+q.fL[1]+'"/>';
-    g+='<line class="ln" x1="'+q.hp[0]+'" y1="'+q.hp[1]+'" x2="'+q.kR[0]+'" y2="'+q.kR[1]+'"/><line class="ln" x1="'+q.kR[0]+'" y1="'+q.kR[1]+'" x2="'+q.fR[0]+'" y2="'+q.fR[1]+'"/>';
-  }
+/* 高性能渲染：SVG 节点一次创建、每帧仅更新属性（告别 innerHTML 重建卡顿） */
+const ANIM={sig:'',N:null};
+function mkN(t,cls,attrs){
+  const NS=svgNS();
+  const el=document.createElementNS(NS,t);
+  if(cls)el.setAttribute('class',cls);
+  if(attrs)for(const k2 in attrs)el.setAttribute(k2,attrs[k2]);
+  $('pAnim').appendChild(el);
+  return el;
+}
+function svgNS(){return 'http://www.w3.org/2000/svg';}
+function ensureNodes(mo){
+  const M=MOTA[mo];if(!M)return null;
   const eq=MOT[P.key]?MOT[P.key][1]:'none';
-  if(M.v==='s'&&M.anc==='bar'){
-    g+='<line class="eq" x1="32" y1="5" x2="68" y2="5"/>';
-  }
+  const sig=mo+'|'+eq+'|'+M.v;
+  if(ANIM.sig===sig&&ANIM.N)return ANIM.N;
+  const sv=$('pAnim');sv.innerHTML='';ANIM.sig=sig;
+  const N={};
+  mkN('line','gnd',{x1:12,y1:94.5,x2:88,y2:94.5});
+  N.head=mkN('circle','hd',{r:6.2});
   if(M.v==='s'){
+    N.L=[mkN('line','ln'),mkN('line','ln'),mkN('line','ln'),mkN('line','ln'),mkN('line','ln')];
+    N.J=[mkN('circle','jt',{r:1.4}),mkN('circle','jt',{r:1.4}),mkN('circle','jt',{r:1.4}),mkN('circle','jt',{r:1.4})];
+    if(M.anc==='bar'){N.fixedBar=mkN('line','eq',{x1:32,y1:5,x2:68,y2:5});}
+    if(eq==='bar'){N.eqBar=mkN('line','eq');N.eqR1=mkN('rect','',{width:4.6,height:6.8,rx:1.6,fill:'#7fb4ff'});N.eqR2=mkN('rect','',{width:4.6,height:6.8,rx:1.6,fill:'#7fb4ff'});}
+    else if(eq==='db'){N.eq1=mkN('line','eq');}
+    else if(eq==='machine'){N.eq1=mkN('circle','jt',{r:2.6,fill:'none',stroke:'#7fb4ff','stroke-width':'1.8'});}
+    else if(eq==='cable'&&M.anc&&M.anc!=='bar'){N.cbl=mkN('line','cbl');N.cjt=mkN('circle','jt',{r:1.6});}
+    if(mo==='legpress'){N.plate=mkN('rect','',{width:6.8,height:14,rx:2,fill:'none',stroke:'#7fb4ff','stroke-width':'2'});}
+  }else{
+    N.L=[mkN('line','ln'),mkN('line','ln'),mkN('line','ln'),mkN('line','ln'),mkN('line','ln'),mkN('line','ln'),mkN('line','ln'),mkN('line','ln'),mkN('line','ln')];
+    if(eq==='db'){N.e1=mkN('line','eq');N.e2=mkN('line','eq');}
+    else if(eq==='machine'){N.e1=mkN('circle','jt',{r:2.4,fill:'none',stroke:'#7fb4ff','stroke-width':'1.8'});N.e2=mkN('circle','jt',{r:2.4,fill:'none',stroke:'#7fb4ff','stroke-width':'1.8'});}
+    else if(eq==='cable'){N.c1=mkN('line','cbl');N.c2=mkN('line','cbl');}
+  }
+  ANIM.N=N;
+  return N;
+}
+function setLn(el,a,b){el.setAttribute('x1',a[0]);el.setAttribute('y1',a[1]);el.setAttribute('x2',b[0]);el.setAttribute('y2',b[1]);}
+function drawMotion(mo,k){
+  const M=MOTA[mo];if(!M)return;
+  const N=ensureNodes(mo);if(!N)return;
+  const q=poseLerp(M,k);
+  const eq=MOT[P.key]?MOT[P.key][1]:'none';
+  N.head.setAttribute('cx',q.hd[0]);N.head.setAttribute('cy',q.hd[1]);
+  if(M.v==='s'){
+    setLn(N.L[0],q.nk,q.hp);setLn(N.L[1],q.nk,q.el);setLn(N.L[2],q.el,q.ha);
+    setLn(N.L[3],q.hp,q.kn);setLn(N.L[4],q.kn,q.ft);
+    [q.nk,q.hp,q.el,q.kn].forEach((j,i)=>{N.J[i].setAttribute('cx',j[0]);N.J[i].setAttribute('cy',j[1]);});
     const H=q.ha;
     if(eq==='bar'){
-      g+='<line class="eq" x1="'+(H[0]-14)+'" y1="'+H[1]+'" x2="'+(H[0]+14)+'" y2="'+H[1]+'"/>';
-      g+='<rect x="'+(H[0]-17.5)+'" y="'+(H[1]-3.4)+'" width="4.6" height="6.8" rx="1.6" fill="#7fb4ff"/><rect x="'+(H[0]+12.9)+'" y="'+(H[1]-3.4)+'" width="4.6" height="6.8" rx="1.6" fill="#7fb4ff"/>';
-    }else if(eq==='db'){
-      g+='<line class="eq" x1="'+H[0]+'" y1="'+(H[1]-5.5)+'" x2="'+H[0]+'" y2="'+(H[1]+5.5)+'"/>';
+      setLn(N.eqBar,[H[0]-14,H[1]],[H[0]+14,H[1]]);
+      N.eqR1.setAttribute('x',H[0]-17.5);N.eqR1.setAttribute('y',H[1]-3.4);
+      N.eqR2.setAttribute('x',H[0]+12.9);N.eqR2.setAttribute('y',H[1]-3.4);
+    }else if(eq==='db'){setLn(N.eq1,[H[0],H[1]-5.5],[H[0],H[1]+5.5]);}
+    else if(eq==='machine'){N.eq1.setAttribute('cx',H[0]);N.eq1.setAttribute('cy',H[1]);}
+    else if(eq==='cable'&&M.anc&&M.anc!=='bar'){setLn(N.cbl,H,M.anc);N.cjt.setAttribute('cx',H[0]);N.cjt.setAttribute('cy',H[1]);}
+    if(mo==='legpress'&&N.plate){N.plate.setAttribute('x',q.ft[0]-3.4);N.plate.setAttribute('y',q.ft[1]-7);}
+  }else{
+    setLn(N.L[0],q.nk,q.hp);
+    setLn(N.L[1],q.nk,q.eL);setLn(N.L[2],q.eL,q.hL);
+    setLn(N.L[3],q.nk,q.eR);setLn(N.L[4],q.eR,q.hR);
+    setLn(N.L[5],q.hp,q.kL);setLn(N.L[6],q.kL,q.fL);
+    setLn(N.L[7],q.hp,q.kR);setLn(N.L[8],q.kR,q.fR);
+    if(eq==='db'){
+      setLn(N.e1,[q.hL[0],q.hL[1]-5.5],[q.hL[0],q.hL[1]+5.5]);
+      setLn(N.e2,[q.hR[0],q.hR[1]-5.5],[q.hR[0],q.hR[1]+5.5]);
     }else if(eq==='machine'){
-      g+='<circle class="jt" cx="'+H[0]+'" cy="'+H[1]+'" r="2.6" fill="none" stroke="#7fb4ff" stroke-width="1.8"/>';
-    }else if(eq==='cable'&&M.anc&&M.anc!=='bar'){
-      g+='<line class="cbl" x1="'+H[0]+'" y1="'+H[1]+'" x2="'+M.anc[0]+'" y2="'+M.anc[1]+'"/>';
-      g+='<circle class="jt" cx="'+H[0]+'" cy="'+H[1]+'" r="1.6"/>';
+      N.e1.setAttribute('cx',q.hL[0]);N.e1.setAttribute('cy',q.hL[1]);
+      N.e2.setAttribute('cx',q.hR[0]);N.e2.setAttribute('cy',q.hR[1]);
+    }else if(eq==='cable'){
+      setLn(N.c1,q.hL,[2,14]);setLn(N.c2,q.hR,[98,14]);
     }
-    if(mo==='legpress'){ // 倒蹬踏板
-      g+='<rect x="'+(q.ft[0]-3.4)+'" y="'+(q.ft[1]-7)+'" width="6.8" height="14" rx="2" fill="none" stroke="#7fb4ff" stroke-width="2"/>';
-    }
-  }else if(eq==='db'){
-    g+='<line class="eq" x1="'+q.hL[0]+'" y1="'+(q.hL[1]-5.5)+'" x2="'+q.hL[0]+'" y2="'+(q.hL[1]+5.5)+'"/>';
-    g+='<line class="eq" x1="'+q.hR[0]+'" y1="'+(q.hR[1]-5.5)+'" x2="'+q.hR[0]+'" y2="'+(q.hR[1]+5.5)+'"/>';
-  }else if(eq==='machine'){
-    g+='<circle class="jt" cx="'+q.hL[0]+'" cy="'+q.hL[1]+'" r="2.4" fill="none" stroke="#7fb4ff" stroke-width="1.8"/>';
-    g+='<circle class="jt" cx="'+q.hR[0]+'" cy="'+q.hR[1]+'" r="2.4" fill="none" stroke="#7fb4ff" stroke-width="1.8"/>';
-  }else if(eq==='cable'){
-    g+='<line class="cbl" x1="'+q.hL[0]+'" y1="'+q.hL[1]+'" x2="2" y2="14"/><line class="cbl" x1="'+q.hR[0]+'" y1="'+q.hR[1]+'" x2="98" y2="14"/>';
   }
-  sv.innerHTML=g;
 }
 const PAnim={raf:0,t0:0,step:-1};
 function stopAnim(){if(PAnim.raf)cancelAnimationFrame(PAnim.raf);PAnim.raf=0;}
 function startAnim(){
-  stopAnim();
-  const mo=MOT[P.key]?MOT[P.key][0]:'press';
+  if(PAnim.raf)return; // 常驻循环：每帧实时读 P.key/P.phase，避免每秒重启掉帧
   function kNow(){
-    // 由相位决定插值：离心 0→1（慢）；底部 =1；向心 1→0
-    const ph=REP_PHASES[P.phase];
-    const e=Math.max(0,Math.min(1,1-P.phaseLeft/ph.t));
-    if(P.phase===0)return e;        // 离心：向终点
-    if(P.phase===1)return 1;        // 底部：保持
-    return 1-e;                     // 向心：回起点
+    // 毫秒级连续插值：以相位起始时间戳推算已过比例（phaseLeft 整秒只做显示）
+    const ph=REP_PHASES[P.phase]||REP_PHASES[0];
+    const el=(performance.now()-(P.phT0||performance.now()))/1000;
+    const e=Math.max(0,Math.min(1,el/ph.t));
+    if(P.phase===0)return e;
+    if(P.phase===1)return 1;
+    return 1-e;
   }
   function frame(){
-    if(P.mode!=='rep'){stopAnim();return;}
+    if(P.mode!=='rep'){PAnim.raf=0;return;}
+    const mo=MOT[P.key]?MOT[P.key][0]:'press';
     drawMotion(mo,kNow());
     PAnim.raf=requestAnimationFrame(frame);
   }
@@ -1892,14 +1962,18 @@ function renderPlayer(){
   const ex=exOf();
   $('pName').textContent=ex.name;
   const N=repsHigh(ex);
-  // 步骤条 = 本次进度点（一组 N 次太多时稀疏显示）
+  // 步骤条签名缓存：仅 rep 变化时重建 DOM，避免每秒重排卡顿
   const showN=Math.min(N,12);
-  const stepHTML=(P.mode==='rep')?Array.from({length:showN},(_,i)=>{
-    const repIdx=Math.round(i*(N-1)/(showN-1))+1;
-    const cls=P.rep>repIdx?'pStep done':(P.rep===repIdx?'pStep cur':'pStep');
-    return `<div class="${cls}"></div>`;
-  }).join(''):'';
-  $('pSteps').innerHTML=stepHTML+((P.mode==='rep')?`<div class="pRepCount" style="position:static;width:100%">第 ${Math.min(P.rep,N)} / ${N} 次</div>`:'');
+  const sig=P.mode+'|'+P.rep+'|'+N;
+  if(window.__stepSig!==sig){
+    window.__stepSig=sig;
+    const stepHTML=(P.mode==='rep')?Array.from({length:showN},(_,i)=>{
+      const repIdx=Math.round(i*(N-1)/(showN-1))+1;
+      const cls=P.rep>repIdx?'pStep done':(P.rep===repIdx?'pStep cur':'pStep');
+      return `<div class="${cls}"></div>`;
+    }).join(''):'';
+    $('pSteps').innerHTML=stepHTML+((P.mode==='rep')?`<div class="pRepCount" style="position:static;width:100%">第 ${Math.min(P.rep,N)} / ${N} 次</div>`:'');
+  }
   $('pReps').textContent=ex.reps;
   $('pCue').textContent='要点：'+ex.cue;
   if(P.mode==='ready'){
@@ -1948,6 +2022,7 @@ function startSet(){
   const ex=exOf();const N=repsHigh(ex);
   P.mode='rep';P.rep=1;P.phase=0;P.phaseLeft=REP_PHASES[0].t;
   P.setLeft=2+N*REP_T; // 整组预估时长（含2s准备）
+  P.phT0=performance.now();P.setT0=performance.now();
   say('第 '+P.set+' 组，'+N+' 次');
   startTick();renderPlayer();
 }
@@ -1982,10 +2057,10 @@ function startTick(){
     if(P.mode==='rep'){
       P.phaseLeft--;P.setLeft--;
       if(P.phaseLeft<=0){
-        if(P.phase<REP_PHASES.length-1){P.phase++;P.phaseLeft=REP_PHASES[P.phase].t;buzz(10);}
+        if(P.phase<REP_PHASES.length-1){P.phase++;P.phaseLeft=REP_PHASES[P.phase].t;P.phT0=performance.now();buzz(10);}
         else{ // 本次完成，进入下一次
           const ex=exOf();const N=repsHigh(ex);
-          if(P.rep<N){P.rep++;P.phase=0;P.phaseLeft=REP_PHASES[0].t;P.setLeft+=0;buzz(18);
+          if(P.rep<N){P.rep++;P.phase=0;P.phaseLeft=REP_PHASES[0].t;P.phT0=performance.now();buzz(18);
             if(N-P.rep<3)say(String(P.rep));}
           else{ // 本组次数做完 → 自动记组并进休息
             markDone(curDay(),ex);buzz([18,40,18]);P.mode='setdone';
