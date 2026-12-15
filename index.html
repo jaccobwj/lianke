@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="练刻">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-v2-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-v2-192.png">
 <title>练刻 · 双人健身计划</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -28,6 +28,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 .topbar h1{margin:0;font-size:19px;font-weight:700;letter-spacing:.5px}
 .topbar .sub{font-size:12px;color:var(--sub);margin-top:2px}
 .pill{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;background:var(--soft);color:var(--pri);cursor:pointer}
+.bellBadge{position:absolute;top:0;right:-6px;background:var(--bad);color:#fff;border-radius:10px;font-size:9px;min-width:15px;height:15px;line-height:15px;padding:0 4px;font-weight:700;font-style:normal;text-align:center}
+.perf2{display:flex;gap:6px;font-size:11px;color:var(--sub);margin-top:2px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.perf2 .pl{color:var(--pri);font-weight:600;flex:none;font-size:10px;border:1px solid #cfe0f6;border-radius:5px;padding:0 4px;margin-top:1px}
+.perf2 b{color:var(--ink);font-weight:700}
+.perf2 .cmp{color:var(--sub)}
+.bodyStat{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.bodyStat:last-child{border-bottom:0}
+.bodyStat .bn{flex:1;min-width:0}
+.bodyStat .bn b{display:block;font-size:13.5px}
+.bodyStat .bn span{font-size:11px;color:var(--sub)}
+.bodyStat .bv{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.bodyStat .bv small{font-size:10px;color:var(--sub);font-weight:400}
+.bodyStat .bd{font-size:11px;font-weight:700;min-width:44px;text-align:right}
 .pill.hi{background:#fff3e4;color:#c8730f}
 .pill.lo{background:#eef1f6;color:#6b7688}
 .pill.mid{background:#e8f4ee;color:#177a56}
@@ -79,11 +92,40 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 .bar{height:6px;border-radius:6px;background:#eef3fa;overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--pri-2));border-radius:6px}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:520px;margin:0 auto;background:rgba(255,255,255,.96);
-  backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+  backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
 .nav button{border:0;background:none;font-family:inherit;font-size:12px;color:var(--sub);padding:9px 0 10px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
 .nav button i{display:block;width:18px;height:3px;border-radius:3px;background:transparent;margin-bottom:5px}
 .nav button.on{color:var(--pri);font-weight:700}
 .nav button.on i{background:var(--pri)}
+.nav button{position:relative}
+.badge{position:absolute;top:0;right:calc(50% - 24px);background:var(--bad);color:#fff;border-radius:10px;font-size:10px;min-width:16px;height:16px;line-height:16px;padding:0 4px;font-weight:700;font-style:normal}
+/* 消息卡 */
+.msgcard{background:#fff;border-radius:14px;padding:14px;box-shadow:var(--sh);margin-bottom:10px;border-left:4px solid var(--pri)}
+.msgcard.report{border-left-color:var(--ok)}
+.msgcard.stock{border-left-color:var(--warn)}
+.msgcard.adjust{border-left-color:#8a63d2}
+.msgcard .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.msgcard .mh b{font-size:14px}
+.msgcard .mh span{font-size:10px;color:var(--sub)}
+.msgcard.unread{background:#f5faff}
+.msgcard .body{font-size:12.5px;color:#3c4a5c;line-height:1.7}
+.msgcard .acts{display:flex;gap:8px;margin-top:10px}
+/* 拍照记录 */
+.phRow{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);align-items:flex-start}
+.phRow:last-child{border-bottom:0}
+.phRow img{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#eef3fa;flex:none}
+.phRow .pInfo{flex:1;min-width:0}
+.phRow .pInfo b{font-size:13px;display:block}
+.phRow .pInfo span{font-size:11px;color:var(--sub);display:block;line-height:1.6}
+.phRow .pK{text-align:right;flex:none}
+.phRow .pK b{font-size:14px;display:block}
+.phRow .pK span{font-size:10px;color:var(--sub)}
+.phRow .pOps{display:flex;gap:6px;margin-top:4px}
+.phAdd{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px dashed #c6d8f0;border-radius:14px;padding:16px;color:var(--pri);cursor:pointer;background:#fbfdff}
+.phAdd b{font-size:15px;margin-top:6px}
+.phAdd .ic{font-size:26px;line-height:1}
+.photoPrev{width:100%;border-radius:12px;margin-bottom:8px;display:block;background:#eef3fa}
+.missTag{font-size:10px;background:#fdeeee;color:var(--bad);border:1px solid #f5cfcf;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
 .tab{display:none}.tab.on{display:block}
 .note{font-size:12px;color:var(--sub);line-height:1.6}
 .tagline{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -113,8 +155,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 .pStepBig{font-size:26px;font-weight:800;letter-spacing:1px}
 .pStepDesc{font-size:13px;color:#93a8c0;margin-top:8px;line-height:1.6}
 .pTimer{position:absolute;right:14px;top:14px;font-size:13px;font-weight:700;color:#cfe3ff;background:rgba(12,25,40,.6);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:4px 11px}
-.pSteps{display:flex;gap:6px;padding:12px 14px 0}
-.pStep{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+.pSteps{display:flex;gap:6px;padding:12px 14px 0;flex-wrap:wrap;justify-content:center}
+.pStep{flex:0 0 14px;height:5px;border-radius:5px;background:rgba(255,255,255,.12);position:relative;overflow:hidden;transition:background .2s}
+.pStep.done{background:#2f7cf6}
+.pStep.cur{background:rgba(255,255,255,.35)}
+.pRepCount{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:11px;color:#8ba0b8}
+.pRingWrap{position:absolute;top:12px;left:12px;width:64px;height:64px}
+.pRingWrap svg{width:64px;height:64px;transform:rotate(-90deg)}
+.pRingWrap .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#cfe3ff;font-variant-numeric:tabular-nums}
 .pStep i{position:absolute;left:0;top:0;height:100%;width:0;background:#5b9bff;transition:width .3s linear}
 .pStep.done i{width:100%;background:#2f7cf6}
 .pSetRow{display:flex;align-items:baseline;justify-content:center;gap:10px;padding:14px 0 4px}
@@ -126,6 +174,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 .pBtnSec{flex:1;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#cfe0f3;border-radius:14px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;min-height:58px}
 .pCue{font-size:12.5px;color:#8ba0b8;line-height:1.7;padding:12px 18px 0;text-align:center}
 .pSearch{display:flex;gap:8px;justify-content:center;padding:10px 14px 0}
+.pRpe{display:flex;gap:6px;justify-content:center;padding:10px 12px 0;flex-wrap:wrap}
+.pRpe .lbl{color:#8ba0b8;font-size:11px;width:100%;text-align:center;margin-bottom:2px}
+.pRpe button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#cfe0f3;border-radius:10px;font-size:12px;padding:9px 8px;font-family:inherit;cursor:pointer;min-width:52px}
+.pRpe button.on{background:#2f7cf6;border-color:#2f7cf6;color:#fff}
+.pWRow{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px 0;font-size:13px;color:#93a8c0;min-height:46px}
+.pWRow .wl{font-size:12px;color:#8ba0b8;flex:none}
+.pWRow b{font-size:21px;font-weight:800;color:#cfe3ff;min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+.pwBtn{width:42px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#cfe0f3;font-size:16px;font-family:inherit;cursor:pointer;flex:none}
+.pwBtn:active{background:rgba(255,255,255,.14)}
+.pLast{font-size:11px;color:#7f95ad;max-width:44%;line-height:1.45;text-align:left}
+.adjNote{font-size:10px;color:#b06a14;background:#fff7ec;border:1px solid #f5dfc0;border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
 .restMode .pStepBig{font-size:38px}
 /* 弹层 */
 .sheetMask{position:fixed;inset:0;background:rgba(14,22,33,.42);z-index:200;display:none}
@@ -157,6 +216,22 @@ svg.spark{width:100%;height:80px}
 .onboard{position:fixed;inset:0;z-index:300;background:var(--bg);display:none;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom))}
 .onboard.on{display:block}
 .onboard .obwrap{max-width:520px;margin:0 auto}
+/* 跟练动画 */
+#pAnim{position:absolute;left:5%;right:5%;top:5%;height:74%}
+.pPh{position:absolute;left:0;right:0;bottom:0;padding:8px 14px;text-align:center}
+.pMedia{height:42vh;min-height:210px}
+.player .hint{position:absolute;left:14px;bottom:8px;font-size:10px;color:#5d7189}
+.player.playing #pRing{display:none}
+.player.playing .pVidHint{display:none}
+#pAnim .ln{stroke:#e8f1fb;stroke-width:3.1;stroke-linecap:round;fill:none}
+#pAnim .gnd{stroke:rgba(232,241,251,.18);stroke-width:1.2;stroke-linecap:round}
+#pAnim .jt{fill:#5b9bff}
+#pAnim .hd{fill:#e8f1fb}
+#pAnim .eq{stroke:#7fb4ff;stroke-width:3;stroke-linecap:round}
+#pAnim .cbl{stroke:#5b9bff;stroke-width:1.2;stroke-dasharray:3 3;fill:none}
+#pAnim .arr{stroke:#5b9bff;stroke-width:1.4;fill:none;opacity:.8}
+.wd.today{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri) inset}
+.wd.today b{color:var(--pri)}
 .ptitle{display:flex;align-items:center;gap:8px;margin:18px 0 10px;font-size:14px;font-weight:700;color:var(--pri)}
 </style>
 </head>
@@ -164,18 +239,23 @@ svg.spark{width:100%;height:80px}
 <div id="app">
   <div class="topbar">
     <div><h1 id="pageTitle">今日</h1><div class="sub" id="pageSub"></div></div>
-    <div><span class="pill" id="whoPill" onclick="switchPerson()">他</span></div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span id="msgBell" onclick="openMsg()" style="position:relative;cursor:pointer;font-size:17px;line-height:1;padding:6px 4px">🔔<b class="bellBadge" id="msgBadge" style="display:none"></b></span>
+      <span class="pill" id="whoPill" onclick="switchPerson()">他</span>
+    </div>
   </div>
 
   <section class="tab on" id="tab-today"><div class="wrap" id="todayWrap"></div></section>
   <section class="tab" id="tab-train"><div class="wrap" id="trainWrap"></div></section>
   <section class="tab" id="tab-diet"><div class="wrap" id="dietWrap"></div></section>
+  <section class="tab" id="tab-body"><div class="wrap" id="bodyWrap"></div></section>
   <section class="tab" id="tab-me"><div class="wrap" id="meWrap"></div></section>
 
   <nav class="nav">
     <button class="on" data-tab="today" onclick="go('today')"><i></i>今日</button>
     <button data-tab="train" onclick="go('train')"><i></i>训练</button>
     <button data-tab="diet" onclick="go('diet')"><i></i>饮食</button>
+    <button data-tab="body" onclick="go('body')"><i></i>身材</button>
     <button data-tab="me" onclick="go('me')"><i></i>我的</button>
   </nav>
 </div>
@@ -184,24 +264,36 @@ svg.spark{width:100%;height:80px}
 <div class="player" id="player">
   <div class="pTop">
     <button class="pIco" onclick="closePlayer()">退出</button>
-    <div class="nm" id="pName"></div>
+    <div class="nm" id="pName" onclick="openSwapInPlayer()" style="cursor:pointer"></div>
     <button class="pIco" id="pVoice" onclick="toggleVoice()">语音开</button>
   </div>
   <div class="pMedia">
+    <div class="pRingWrap" id="pRingWrap" style="display:none">
+      <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="rgba(12,25,40,.55)" stroke="rgba(255,255,255,.14)" stroke-width="5"/>
+      <circle id="pRingArc" cx="32" cy="32" r="28" fill="none" stroke="#5b9bff" stroke-width="5" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="0"/></svg>
+      <div class="num" id="pRingNum"></div>
+    </div>
+    <svg id="pAnim" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"></svg>
     <div class="pPh">
-      <div class="pRing"></div>
+      <div class="pRing" id="pRing"></div>
       <div class="pStepBig" id="pStepBig"></div>
       <div class="pStepDesc" id="pStepDesc"></div>
     </div>
     <div class="pTimer" id="pTimer"></div>
   </div>
   <div class="pSteps" id="pSteps"></div>
-  <div class="pSetRow"><b id="pSet"></b><span id="pReps"></span></div>
+  <div class="pWRow" id="pWRow" style="display:none">
+    <span class="wl">重量 kg</span>
+    <button class="pwBtn" onclick="adjW(-2.5)">−</button><b id="pW">0</b><button class="pwBtn" onclick="adjW(2.5)">＋</button>
+    <span class="pLast" id="pLast"></span>
+  </div>
+  <div class="pSetRow"><b id="pSet"></b><span id="pReps"></span><span onclick="openExDetail()" style="color:#7f9cc0;font-size:12px;cursor:pointer;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:2px 8px">要点 ›</span></div>
   <div class="pActs">
     <button class="pBtnPri" id="pDone" onclick="primaryAction()"></button>
     <button class="pBtnSec" id="pSkip" onclick="skipAction()"></button>
   </div>
   <div class="pCue" id="pCue"></div>
+  <div class="pRpe" id="pRpe" style="display:none"></div>
   <div class="pSearch">
     <button class="pIco" id="pS1" onclick="searchVideo('dy')">搜索抖音跟练</button>
     <button class="pIco" id="pS2" onclick="searchVideo('bili')">B站跟练</button>
@@ -214,26 +306,22 @@ svg.spark{width:100%;height:80px}
 <!-- 首次配置 -->
 <div class="onboard on" id="onboard" style="display:none">
   <div class="obwrap">
-    <div style="text-align:center;margin-bottom:6px">
-      <div style="font-size:28px;font-weight:800">练刻</div>
-      <div class="muted">双人 · 训练+饮食 · 手机跟练</div>
+    <div style="text-align:center;margin:20px 0 14px">
+      <div style="font-size:30px;font-weight:800">练刻</div>
+      <div class="muted">训练 + 饮食 + 健身房跟练</div>
     </div>
-    <div class="card">
-      <div class="ptitle">① 他的档案</div>
-      <div class="fgrid" id="obHim"></div>
-      <div class="ptitle">② 她的档案</div>
-      <div class="fgrid" id="obHer"></div>
-      <div class="ptitle">③ 冰箱现有食材（可稍后在「饮食」页增改）</div>
-      <div class="tagline" id="obFridge"></div>
-      <button class="btn wide" style="margin-top:16px" onclick="finishOnboard()">生成两人的第一周计划</button>
-      <div class="note" style="margin-top:10px;text-align:center">宏量按减脂查表法 / 增肌 TDEE 盈余计算，碳循环对齐训练日，1 年经验课表按三分化/五分化出。</div>
-    </div>
+    <div id="obBody"></div>
+    <div class="note" style="text-align:center;margin-top:12px">数据只保存在这台设备的浏览器本地，不上传云端。<br>两人各用各的手机：各自填写自己的信息即可。</div>
   </div>
 </div>
 
 <script>
 /* ==================================================================
- * 练刻 v0.2 —— 训练引擎（谭师体系）+ 饮食引擎（凯圣王碳循环模板）
+ * 练刻 v1.0 —— 数据与业务闭环修复
+ * 训练引擎（谭师体系）+ 饮食引擎（凯圣王碳循环模板）
+ * v1.0 变更：成员 UUID 数据隔离 · 计划版本归档 · 组级重量/次数记录
+ *           上次数据带入与渐进超负荷建议 · 计划/实际摄入分离（确认才扣库存）
+ *           照片迁 IndexedDB · 周报按真实执行口径统计 · 存储失败显式警告
  * ================================================================== */
 
 /* ---------- 食物营养库（每100g生重/熟重标注口径统一为可食生重或注明） ---------- */
@@ -278,6 +366,145 @@ const FOODS = {
   avocado:{n:'牛油果',cat:'fat',k:160,p:2,c:9,f:15}
 };
 const OIL_G = 7; // 炒/煎默认加油克数
+
+/* ---------- 食物取值：内置 + 用户覆盖 + 自定义 ---------- */
+function FO(k){
+  if(DB&&DB.foodCustom&&DB.foodCustom[k])return DB.foodCustom[k];
+  if(DB&&DB.foodEdit&&DB.foodEdit[k]&&FOODS[k])return Object.assign({},FOODS[k],DB.foodEdit[k]);
+  return FOODS[k];
+}
+function ALLKEYS(){
+  const ks=Object.keys(FOODS).slice();
+  Object.keys(DB.foodCustom||{}).forEach(k=>ks.push(k));
+  return ks;
+}
+
+/* ---------- 动作执行参数：按 RPE 反馈动态调整（每人独立，14 天自动过期） ---------- */
+function adjEx(k){
+  const E=Object.assign({},EXLIB[k]);
+  const adj=(DB.trainAdj[curKey()]||{})[k];
+  if(adj&&adj.exp>Date.now()){
+    if(adj.sets)E.sets=Math.max(1,E.sets+adj.sets);
+    if(adj.rest)E.rest=Math.max(30,E.rest+adj.rest);
+    if(adj.reps){
+      const m=String(E.reps).match(/^(\d+)-(\d+)\s*次/);
+      if(m){E.reps=(Math.max(1,+m[1]+adj.reps))+'-'+(Math.max(2,+m[2]+adj.reps))+' 次';}
+    }
+    E.adjNote=adj.note;
+  }
+  return E;
+}
+function pushAdjMsg(k,v,dir){
+  const E=EXLIB[k];
+  ensureMsg({key:'rpe-'+curKey()+'-'+k+'-'+dstr(new Date()),type:'adjust',
+    title:'已按 RPE '+v+' 调整「'+E.name+'」',
+    body:(dir==='down'
+      ?'今天的力竭程度偏高（RPE '+v+'）：接下来两周该动作自动降档——目标次数下调、组歇加长。谭师口径：能完成下一组目标次数才是对的，第二组做不满就减重保次数。'
+      :'今天完成得轻松（RPE '+v+'）：接下来两周该动作自动升档——目标次数上调，同重量次数增长就是进步。'),
+    ts:Date.now(),read:false,
+    act:{t:'撤销该调整',fn:"delTrainAdj('"+k+"')"}});
+}
+function applyAutoAdj(k,v){
+  const key=curKey();DB.trainAdj[key]=DB.trainAdj[key]||{};
+  if(v>=9){DB.trainAdj[key][k]={reps:-2,rest:30,sets:0,note:'RPE '+v+' 降档',exp:Date.now()+14*864e5};pushAdjMsg(k,v,'down');}
+  else if(v<=7){DB.trainAdj[key][k]={reps:2,rest:-15,sets:0,note:'RPE '+v+' 升档',exp:Date.now()+14*864e5};pushAdjMsg(k,v,'up');}
+  else{delete DB.trainAdj[key][k];}
+  save();
+}
+function delTrainAdj(k){
+  delete (DB.trainAdj[curKey()]||{})[k];save();updateBadge();
+  if($('sheet')&&$('sheet').classList.contains('on'))renderMsg();
+  if(view.tab==='train')renderTrain();
+  toast('已撤销「'+EXLIB[k].name+'」的调整');
+}
+function applyDeload(){
+  if(!confirm('确认应用减载周？每个动作组数 -1（重量与动作不变），立即生效，可随时撤销。'))return;   // v1.0：一键减载前先确认
+  const key=curKey();DB.trainAdj[key]=DB.trainAdj[key]||{};
+  const plan=planOf(key);
+  (plan.days||[]).forEach(d=>(d.ex||[]).forEach(k=>{
+    DB.trainAdj[key][k]={sets:-1,rest:0,reps:0,note:'减载周',exp:Date.now()+8*864e5};
+  }));
+  ensureMsg({key:'deload-'+curKey()+'-'+dstr(new Date()),type:'adjust',
+    title:'已应用减载周（本周起）',
+    body:'每个动作组数 -1，重量与动作不变，其余照常。谭师口径：卡平台/疲劳堆积先减载一周，恢复过来再加量；睡眠是最大的补剂。',
+    ts:Date.now(),read:false});
+  save();updateBadge();
+  if($('sheet')&&$('sheet').classList.contains('on'))renderMsg();
+  renderTrain();
+  toast('减载周已应用：每动作 -1 组');
+}
+function recordRpe(v){
+  const d=curDay();const k=P.key;if(!d||!k)return;
+  d.rpe=d.rpe||{};d.rpe[k]=v;
+  applyAutoAdj(k,v);
+  P.sugg=suggestNext(k);   // 建议结合刚记的 RPE 刷新（仅展示，不自动改计划）
+  save();buzz(12);renderPlayer();
+}
+
+/* ---------- 组级训练记录（v1.0）：每组重量/次数回写 + 上次数据带入 + 渐进超负荷建议 ---------- */
+function repsLow(ex){const m=String(ex.reps).match(/(\d+)-(\d+)/);if(m)return +m[1];return repsHigh(ex);}
+function setsOfArr(date,exKey){const m=DB.trainSets[curKey()]||{};return (m[date]&&m[date][exKey])?m[date][exKey]:null;}
+function setRec(date,exKey){
+  const m=DB.trainSets[curKey()]=DB.trainSets[curKey()]||{};
+  const dd=m[date]=m[date]||{};
+  return dd[exKey]=dd[exKey]||[];
+}
+function saveSet(exKey,setNo,w,reps){
+  const d=curDay();if(!d||!exKey)return;
+  const arr=setRec(d.date,exKey);
+  arr[setNo-1]={w:+w||0,reps:+reps||0,done:true};   // 同组重做=覆盖
+  save();
+}
+function completeSet(reps){
+  const d=curDay();if(!d)return;
+  const k=d.ex[P.ex];
+  d.done[k]=Math.max(d.done[k]||0,P.set);            // 完成态（沿用：动作完成判定）
+  saveSet(k,P.set,P.w||0,reps);                      // 组级明细（新增：重量+实际次数）
+}
+/* 该成员该动作最近一次有记录的训练（不限本周，跨周读史） */
+/* 本次表现：今天这个动作已完成的组（重量取最后一组） */
+function todayPerf(k){
+  const d=curDay();if(!d)return null;
+  const day=((DB.trainSets||{})[curKey()]||{})[d.date]||{};
+  const arr=(day[k]||[]).filter(s=>s&&s.reps>0);
+  if(!arr.length)return null;
+  return {w:+(arr[arr.length-1].w||0),reps:arr.map(s=>s.reps),n:arr.length};
+}
+function lastPerf(exKey){
+  const m=DB.trainSets[curKey()]||{};
+  /* v1.2：以“当前查看的训练日”为基准——该日完成的组算“本次”，对照对象是它之前最近的记录 */
+  const cd=(typeof curDay==='function')?curDay():null;
+  const ref=(cd&&cd.date)?cd.date:dstr(new Date());
+  const ds=Object.keys(m).filter(d=>d<ref&&m[d]&&m[d][exKey]&&m[d][exKey].some(s=>s&&s.reps>0)).sort();
+  if(!ds.length)return null;
+  const d=ds[ds.length-1];
+  return {date:d,sets:m[d][exKey].filter(Boolean)};
+}
+function rpeOn(date,exKey){
+  const pid=curKey();
+  const pools=[DB.plans[pid]].concat(Object.keys(DB.history[pid]||{}).map(k=>DB.history[pid][k]));
+  for(const pl of pools){if(!pl||!pl.days)continue;const d=pl.days.find(x=>x.date===date);if(d&&d.rpe&&d.rpe[exKey]!==undefined)return d.rpe[exKey];}
+  return null;
+}
+/* 渐进超负荷建议：只提示，不自动改写计划（清单 C05 口径） */
+function suggestNext(exKey){
+  const E=adjEx(exKey);
+  const hi=repsHigh(E),lo=repsLow(E);
+  const lp=lastPerf(exKey);
+  if(!lp||!lp.sets.length)return {txt:'还没有这动作的历史记录：选一个目标次数能控制的重量（最后 1-2 次吃力但能完成），记录每一组',w:null};
+  const sets=lp.sets;
+  const w=sets[sets.length-1].w;
+  const wt=w>0?w+'kg':'自重';
+  if(sets.length<E.sets)return {txt:'上次 '+wt+' 只完成 '+sets.length+'/'+E.sets+' 组：先把计划组数做完，再谈加量',w:w};
+  const rpe=rpeOn(lp.date,exKey);
+  const allTop=sets.every(s=>s.reps>=hi);
+  const anyBelow=sets.some(s=>s.reps<lo);
+  if(allTop&&rpe===null)return {txt:'上次 '+wt+' 全部组到次数上限：可加 2.5-5kg 试试',w:w+2.5};
+  if(allTop&&rpe<=8)return {txt:'上次 '+wt+' 全组到上限且 RPE '+rpe+'（可控）：加 2.5-5kg',w:w+2.5};
+  if(allTop&&rpe>=9)return {txt:'上次 '+wt+' 到上限但 RPE '+rpe+'（很吃力）：保持重量，先把动作做顺',w:w};
+  if(anyBelow)return {txt:'上次 '+wt+' 有组数没到下限：降 5-10% 重量或加长组歇，把次数做满',w:w};
+  return {txt:'上次 '+wt+' 次数在区间内：保持重量，每组争取多做 1 次',w:w};
+}
 
 /* ---------- 动作库（谭师体系 · 三分化 & 五分化） ---------- */
 const EXLIB = {
@@ -362,30 +589,67 @@ const EXLIB = {
     steps:[{n:'准备',t:2,d:'小腿垂直，脚踝卡垫'},{n:'伸膝',t:2,d:'抬至顶端收 1 秒'},{n:'回落',t:3,d:'3 秒离心'}]},
   calf:{name:'站姿提踵',sets:4,reps:'15 次',rest:45,mu:'小腿三头肌',
     cue:'全幅度：底端充分拉伸，顶端停 1 秒。',
-    steps:[{n:'底部',t:2,d:'脚跟下沉拉伸'},{n:'提踵',t:1,d:'踮至最高，停 1 秒'},{n:'回落',t:3,d:'慢放到底'}]}
+    steps:[{n:'底部',t:2,d:'脚跟下沉拉伸'},{n:'提踵',t:1,d:'踮至最高，停 1 秒'},{n:'回落',t:3,d:'慢放到底'}]},
+  /* ===== 固定器械（按你们健身房器械清单补充）===== */
+  smith_bench:{name:'史密斯卧推',sets:4,reps:'8-10 次',rest:150,mu:'胸大肌',
+    cue:'轨道固定省掉稳定消耗：专注挺胸、肩胛收紧，杠落胸中偏下。',
+    steps:[{n:'准备位',t:2,d:'收肩胛躺稳，杠在胸正上方'},{n:'离心',t:3,d:'3 秒慢放，杠落胸中'},{n:'底部',t:1,d:'轻触不弹，肘约45°'},{n:'推起',t:2,d:'沿轨道推起，肩胛不松'}]},
+  machine_chest_press:{name:'坐姿推胸（一体机）',sets:3,reps:'10-12 次',rest:90,mu:'胸大肌',
+    cue:'推胸推肩一体机·推胸档：背贴垫，把手与乳头齐平，推到不锁死。',
+    steps:[{n:'准备位',t:2,d:'背贴垫，手把与胸齐平'},{n:'离心',t:3,d:'3 秒放至拉伸'},{n:'推起',t:2,d:'推至胸前不锁死'}]},
+  machine_shoulder_press:{name:'坐姿肩推（一体机）',sets:3,reps:'10-12 次',rest:90,mu:'三角肌前中束',
+    cue:'一体机·推肩档：腰贴靠背，肘略前于肩，推至额侧不锁死。',
+    steps:[{n:'准备位',t:2,d:'腰贴靠背，把手在耳侧'},{n:'离心',t:3,d:'慢放到耳下'},{n:'推起',t:2,d:'沿轨道上推不锁死'}]},
+  smith_squat:{name:'史密斯深蹲',sets:4,reps:'8-10 次',rest:150,mu:'股四头 · 臀',
+    cue:'轨道稳定重心：腹收紧，蹲到腰背能保持平的深度，全脚掌踩实。',
+    steps:[{n:'准备位',t:3,d:'杠压斜方肌，脚略前于杠'},{n:'离心',t:3,d:'屈髋屈膝同步下蹲'},{n:'底部',t:1,d:'保持张力不停顿'},{n:'站起',t:2,d:'全脚掌压地站直'}]},
+  hack_squat:{name:'哈克深蹲',sets:3,reps:'10-12 次',rest:120,mu:'股四头 · 臀',
+    cue:'背贴垫、重心后放，膝不内扣，蹲到大腿平行或更低。',
+    steps:[{n:'准备位',t:2,d:'肩背贴稳垫，脚中位踩板'},{n:'离心',t:3,d:'3 秒下降至平行'},{n:'底部',t:1,d:'保持张力'},{n:'蹬起',t:2,d:'脚中位发力蹬起'}]},
+  leg_press:{name:'斜度倒蹬',sets:4,reps:'12 次',rest:90,mu:'股四头 · 臀 · 腘绳',
+    cue:'背臀贴紧，膝不内扣，顶端不锁死；脚位偏高偏外更多臀，偏低更多股四。',
+    steps:[{n:'准备位',t:2,d:'背臀贴紧，脚与肩同宽踩板'},{n:'离心',t:3,d:'控制下降至膝角约90°'},{n:'底部',t:1,d:'不弹不塌腰'},{n:'蹬起',t:2,d:'蹬至接近伸不锁死'}]},
+  hip_thrust:{name:'臀桥机',sets:3,reps:'12 次',rest:90,mu:'臀大肌',
+    cue:'下巴收、肋骨下沉；髋伸到顶夹臀 1 秒，躯干成一条直线即可，别反弓腰。',
+    steps:[{n:'准备位',t:2,d:'肩背贴稳挡板，下巴收紧'},{n:'离心',t:3,d:'控制下降至臀拉伸'},{n:'向心',t:2,d:'臀发力顶至躯干直线，顶端夹 1 秒'}]},
+  abductor:{name:'髋外展机',sets:3,reps:'15 次',rest:60,mu:'臀中肌 · 外展肌',
+    cue:'躯干坐正不后仰，外展到感觉臀外侧发力即可，回程 3 秒离心。',
+    steps:[{n:'承载位',t:2,d:'内侧挡板贴腿，坐正'},{n:'外展',t:2,d:'双腿打开至臀外侧发力'},{n:'回收',t:3,d:'3 秒离心回收'}]},
+  adductor:{name:'髋内收机',sets:3,reps:'15 次',rest:60,mu:'内收肌群',
+    cue:'内收肌是腰痛防线：幅度适中，合拢后顶峰夹 1 秒。',
+    steps:[{n:'准备位',t:2,d:'外侧挡板贴腿，坐正'},{n:'内收',t:2,d:'双腿合拢'},{n:'顶峰',t:2,d:'夹紧保持 1-2 秒'}]},
+  machine_lateral:{name:'多功能侧平举机',sets:4,reps:'12-15 次',rest:60,mu:'三角肌中束',
+    cue:'肘微屈领先，抬至肩平即可，不耸肩；器械版更专注中束张力。',
+    steps:[{n:'准备位',t:2,d:'手臂贴垫，肘微屈'},{n:'侧抬',t:2,d:'抬至肩平'},{n:'下放',t:3,d:'3 秒离心'}]},
+  low_row_reverse:{name:'低位反手划船',sets:4,reps:'10-12 次',rest:90,mu:'背阔肌 · 中背',
+    cue:'反握、肘贴身后拉至下腹，肩胛先动；胸贴垫不借力。',
+    steps:[{n:'准备位',t:2,d:'反握把手，臂伸肩胛前送'},{n:'后拉',t:2,d:'肩胛先收，肘贴身拉至下腹'},{n:'离心',t:3,d:'3 秒慢放至拉伸'}]},
+  cable_crossover:{name:'龙门架夹胸',sets:3,reps:'12-15 次',rest:60,mu:'胸中缝',
+    cue:'略前倾、肘微屈固定，弧线向下夹拢，感受胸肌挤压。',
+    steps:[{n:'准备位',t:2,d:'前倾站立，肘微屈'},{n:'夹合',t:2,d:'弧线向下夹至胸前'},{n:'离心',t:3,d:'3 秒放至胸拉伸'}]}
 };
 // 修正 ext_rot steps 笔误
 EXLIB.ext_rot.steps = [{n:'准备位',t:2,d:'侧躺，肘贴身90°'},{n:'外旋',t:2,d:'腕向上旋至头顶'},{n:'回落',t:2,d:'慢放回位'}];
 
 const SPLITS = {
   3:{
-    push:{label:'推 · 胸 + 三角中束 + 三头',ex:['bench','incline_db','db_press','lateral','pushdown'],
+    push:{label:'推 · 胸 + 三角中束 + 三头',ex:['bench','machine_chest_press','machine_shoulder_press','machine_lateral','pushdown'],
       warm:['泡沫轴滚胸廓 60 秒','弹力带绕肩 15 次（下巴到肩后小幅）','Y字推 2×10（只动肩胛）'],title:'推日'},
-    pull:{label:'拉 · 背 + 三角后束 + 二头',ex:['pulldown_neutral','seated_row','straight_arm','rear_delt','db_curl'],
+    pull:{label:'拉 · 背 + 三角后束 + 二头',ex:['pulldown_neutral','low_row_reverse','straight_arm','rear_delt','db_curl'],
       warm:['三头拉伸 30 秒/侧','肩胛激活：凳上肘曲伸 2×12','弹力带肩胛后缩 2×15'],title:'拉日'},
-    leg:{label:'腿 · 下肢后侧优先',ex:['rdl','leg_curl','bulgarian','back_ext','hlr'],
-      warm:['泡沫轴滚大腿后侧 60 秒','青蛙趴 40 秒 + 髋活动','哥本哈根侧支撑 30 秒/侧'],title:'腿日'}
+    leg:{label:'腿 · 下肢后侧优先',ex:['squat','leg_press','leg_curl','abductor','hip_thrust'],
+      warm:['泡沫轴滚大腿后侧 60 秒','青蛙趴 40 秒 + 髋活动','哥本哈根侧支撑 30 秒/侧（内收肌激活防腰痛）'],title:'腿日'}
   },
   5:{
-    chest:{label:'胸日 · 下胸优先安排',ex:['bench','incline_db','fly_machine','dips'],
+    chest:{label:'胸日 · 器械与自由重量并举',ex:['bench','machine_chest_press','fly_machine','cable_crossover','dips'],
       warm:['泡沫轴压胸对抗扩张 60 秒','Y字推 2×10','弹力带绕肩 15 次'],title:'胸日'},
-    back:{label:'背日 · 背阔为主攻',ex:['pulldown_wide','seated_row','pulldown_und','straight_arm','db_curl'],
+    back:{label:'背日 · 背阔为主攻',ex:['pulldown_wide','low_row_reverse','pulldown_und','straight_arm','db_curl'],
       warm:['三头拉伸 30 秒/侧','凳上肘曲伸 2×12','直臂下压轻重量 1×20'],title:'背日'},
-    shoulder:{label:'肩日 · 后束先激活再上强度',ex:['ext_rot','db_press','lateral','rear_delt','face_pull'],
+    shoulder:{label:'肩日 · 后束先激活再上强度',ex:['ext_rot','machine_shoulder_press','machine_lateral','rear_delt','face_pull'],
       warm:['泡沫轴滚胸廓 60 秒','2-3kg 俯身提拉唤醒 2×15','躺地外旋 2×15'],title:'肩日'},
     arm:{label:'臂日 · 高频短时 ≤45 分钟',ex:['reverse_ext','pushdown','hammer_curl','db_curl'],
       warm:['弹力带肘伸 2×15','腕肘环绕 30 秒'],title:'臂日'},
-    leg:{label:'腿日 · 深蹲主线 + 后侧补强',ex:['squat','rdl','leg_curl','back_ext','calf'],
+    leg:{label:'腿日 · 深蹲主线 + 器械容量',ex:['squat','hack_squat','leg_press','abductor','hip_thrust'],
       warm:['泡沫轴大腿前后侧 60 秒','青蛙趴 40 秒','哥本哈根侧支撑 30 秒/侧'],title:'腿日'}
   }
 };
@@ -403,14 +667,166 @@ const esc=s=>String(s).replace(/</g,'&lt;');
 function toast(msg){const el=document.createElement('div');el.textContent=msg;el.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1b2530;color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;z-index:400;opacity:0;transition:.2s;max-width:80%;text-align:center';document.body.appendChild(el);requestAnimationFrame(()=>el.style.opacity=1);setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),220)},1700);}
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 
-/* ---------- 存储（预览模式禁用 localStorage 时自动降级内存模式） ---------- */
+/* ---------- 存储（v1.0：写入失败显式警告，不再静默内存模式让用户误以为已保存） ---------- */
 const LSK='lianke.v2';
 let DB=null;
 window.__mem=window.__mem||{};
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return (k in window.__mem)?window.__mem[k]:null}}
-function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){window.__mem[k]=v}}
-function load(){try{DB=JSON.parse(lsGet(LSK))}catch(e){DB=null}if(!DB)DB={ver:2,onboarded:false,cur:'him',persons:null,fridge:null,plans:{},checkins:{him:{},her:{}},weights:{}};}
-function save(){lsSet(LSK,JSON.stringify(DB));}
+function lsSet(k,v){
+  try{localStorage.setItem(k,v);window.__lsFail=false;return true;}
+  catch(e){window.__mem[k]=v;lsWarn();return false;}
+}
+function lsWarn(){
+  if(window.__lsWarnOn)return;window.__lsWarnOn=true;window.__lsFail=true;
+  const d=document.createElement('div');
+  d.id='lsWarnBar';
+  d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:998;background:#b3261e;color:#fff;font-size:12px;padding:9px 14px;line-height:1.5;font-family:sans-serif';
+  d.textContent='⚠ 当前环境无法持久保存数据（可能为浏览器隐私模式或存储已满）：现在仅内存运行，刷新后数据会丢失！';
+  const b=document.createElement('b');
+  b.textContent='×';
+  b.style.cssText='float:right;cursor:pointer;padding:0 6px;font-size:16px;font-weight:700';
+  b.onclick=()=>d.remove();
+  d.appendChild(b);
+  (document.body||document.documentElement).appendChild(d);
+}
+function uid(){return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function load(){
+  try{DB=JSON.parse(lsGet(LSK))}catch(e){DB=null}
+  if(!DB){DB={ver:5,onboarded:false,cur:0,persons:[],fridge:[],plans:{},checkins:{},history:{},intake:{},trainSets:{},foodEdit:{},foodCustom:{},msgs:[]};}
+  migrate();
+  migratePhotos();
+}
+function save(){lsSet(LSK,JSON.stringify(DB));mirrorPut();}
+/* ---------- 数据镜像（v1.1）：结构化数据在 IndexedDB 冗余一份。
+   iOS 主屏幕 Web App 的 localStorage 可能被系统清理/写满，镜像用于启动自愈，降低“更新后历史数据消失”的概率。
+   注意：删图标重加/清浏览器数据会连 IndexedDB 一起清，最终保险仍是定期导出备份。 ---------- */
+function mirrorPut(){
+  if(!window.__healChecked)return;          /* 启动恢复判定完成前不写镜像，防止空库覆盖真实镜像 */
+  clearTimeout(mirrorPut._t);
+  mirrorPut._t=setTimeout(()=>{
+    let json;try{json=JSON.stringify(DB)}catch(e){return}
+    idbOpen().then(db=>new Promise((res,rej)=>{
+      const tx=db.transaction('mirror','readwrite');
+      tx.objectStore('mirror').put({ts:Date.now(),ver:DB.ver,json:json},'db');
+      tx.oncomplete=()=>{window.__mirrorAt=Date.now();res()};tx.onerror=()=>rej(tx.error);
+    })).catch(()=>{window.__mirrorBad=true;});
+  },300);
+}
+function mirrorGet(){
+  return idbOpen().then(db=>new Promise((res,rej)=>{
+    const rq=db.transaction('mirror').objectStore('mirror').get('db');
+    rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>rej(rq.error);
+  })).catch(()=>null);
+}
+/* 迁移链：旧双人对象 → 成员数组(v3) → v5 成员UUID+数据隔离+photoLog并入intake */
+function migrate(){
+  if(DB.persons&&!Array.isArray(DB.persons)){
+    const old=DB.persons,arr=[],map={};
+    ['him','her'].forEach(k=>{if(old[k]){map[k]=arr.length;arr.push(old[k]);}});
+    if(!arr.length)arr.push({name:'他',sex:'m',height:175,weight:68,age:28,goal:'muscle',split:3,trainDays:4,expYr:1});
+    const np={},nc={},nh={};
+    Object.keys(DB.plans||{}).forEach(k=>{if(map[k]!==undefined){np['p'+map[k]]=DB.plans[k];}});
+    ['him','her'].forEach(k=>{if(DB.checkins&&DB.checkins[k]){const i=map[k];nc['p'+(i===undefined?0:i)]=DB.checkins[k];}});
+    DB.persons=arr;DB.plans=np;DB.checkins=nc;DB.history=nh;
+    DB.cur=0;DB.ver=3;save();
+  }
+  DB.persons=DB.persons||[];DB.checkins=DB.checkins||{};DB.plans=DB.plans||{};
+  DB.foodEdit=DB.foodEdit||{};DB.foodCustom=DB.foodCustom||{};DB.msgs=DB.msgs||[];
+  DB.trainAdj=DB.trainAdj||{};DB.water=DB.water||{};
+  DB.intake=DB.intake||{};DB.trainSets=DB.trainSets||{};
+  DB.measures=DB.measures||{};      /* v1.1：身体围度 {成员id:{日期:{waist,hip,chest,thigh,arm}}} */
+  DB.sphotos=DB.sphotos||{};        /* v1.1：身材照片 {成员id:[{id,date,view,imgId,ts}]}，图片在 IndexedDB */
+  if(!DB.fridge||!DB.fridge.length)DB.fridge=DEFAULT_FRIDGE();
+  /* v5：成员固定 UUID；全部按成员归属的数据集合由 'p+下标' 改键为成员 id，删除/调序不再错位 */
+  if(!DB.ver||DB.ver<5){
+    DB.persons.forEach(p=>{if(!p.id)p.id=uid();});
+    const remap=coll=>{const out={};Object.keys(coll||{}).forEach(k=>{const m=k.match(/^p(\d+)$/);if(m){const p=DB.persons[+m[1]];if(p)out[p.id]=coll[k];}else out[k]=coll[k];});return out;};
+    ['plans','checkins','history','trainAdj','water','intake','trainSets'].forEach(nm=>DB[nm]=remap(DB[nm]));
+    /* 旧 photoLog（照片+食材明细）统一并入 intake 实际摄入记录 */
+    if(DB.photoLog){
+      const pl=DB.photoLog;
+      Object.keys(pl).forEach(pk=>{
+        const m=pk.match(/^p(\d+)$/);if(!m)return;
+        const p=DB.persons[+m[1]];if(!p)return;
+        DB.intake[p.id]=DB.intake[p.id]||{};
+        Object.keys(pl[pk]).forEach(date=>{
+          const arr=(pl[pk][date]||[]).map(e=>{
+            const items=(e.items||[]).map(it=>({key:it.key||'',n:it.name||'',g:+it.g||0,k:+it.k||0,p:+it.p||0,c:+it.c||0,f:+it.f||0}));
+            const s=sumN2(items);
+            return {id:e.id||('r'+Date.now()+Math.random().toString(36).slice(2,6)),date:date,
+              slot:slotGuess(e.meal||''),name:e.meal||'拍照记录',time:'',src:'photo',
+              imgId:null,img:e.img||null,items:items,k:s.k,p:s.p,c:s.c,f:s.f,ts:e.ts||Date.now()};
+          });
+          DB.intake[p.id][date]=(DB.intake[p.id][date]||[]).concat(arr);
+        });
+      });
+      delete DB.photoLog;
+    }
+    DB.ver=5;save();
+  }
+}
+/* 主 JSON 里遗留的 base64 照片异步搬进 IndexedDB（搬完从 JSON 摘除，防止 localStorage 膨胀） */
+function migratePhotos(){
+  let n=0;const jobs=[];
+  Object.keys(DB.intake||{}).forEach(mid=>Object.keys(DB.intake[mid]||{}).forEach(date=>{
+    (DB.intake[mid][date]||[]).forEach(r=>{
+      if(r.img&&r.img.indexOf('data:')===0){
+        n++;
+        jobs.push(dataURLToBlob(r.img).then(b=>{
+          if(!b)return;
+          const id=r.imgId||('ph'+r.id);
+          return photoPut(id,b).then(ok=>{if(ok){r.imgId=id;r.img=null;}});
+        }));
+      }
+    });
+  }));
+  if(n)Promise.all(jobs).then(()=>{save();});
+}
+const SLOT_KEY={'早餐':'breakfast','加餐':'snack','午餐':'lunch','练前':'pre','练后':'post','晚餐':'dinner'};
+function slotGuess(n){return SLOT_KEY[n]||'';}
+function sumN2(items){let t={k:0,p:0,c:0,f:0};items.forEach(it=>{const x=(+it.g||0)/100;t.k+=(+it.k||0)*x;t.p+=(+it.p||0)*x;t.c+=(+it.c||0)*x;t.f+=(+it.f||0)*x;});return{k:Math.round(t.k),p:Math.round(t.p),c:Math.round(t.c),f:Math.round(t.f)};}
+function curKey(){const p=DB.persons[DB.cur];return (p&&p.id)?p.id:('p'+DB.cur);}
+/* ---------- 照片 IndexedDB（图片不进主 JSON；本地存储上限与 JSON 膨胀解耦） ---------- */
+const PHOTO_DB='lianke-photos';
+function idbOpen(){
+  return new Promise((res,rej)=>{
+    try{
+      const rq=indexedDB.open(PHOTO_DB,2);   // v2：新增 mirror 库做数据镜像备份（照片库保留）
+      rq.onupgradeneeded=()=>{
+        const db=rq.result;
+        if(!db.objectStoreNames.contains('photos'))db.createObjectStore('photos');
+        if(!db.objectStoreNames.contains('mirror'))db.createObjectStore('mirror');
+      };
+      rq.onsuccess=()=>res(rq.result);rq.onerror=()=>rej(rq.error);
+    }catch(e){rej(e);}
+  });
+}
+function photoPut(id,blob){
+  return idbOpen().then(db=>new Promise((res,rej)=>{
+    const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(blob,id);
+    tx.oncomplete=()=>res(id);tx.onerror=()=>rej(tx.error);
+  })).catch(()=>{
+    if(!idbOpen._w||Date.now()-idbOpen._w>60000){idbOpen._w=Date.now();toast('照片存储失败：图片不可用（浏览器存储不可用），记录本身已保存');}
+    return null;
+  });
+}
+function photoGet(id){
+  if(!id)return Promise.resolve(null);
+  return idbOpen().then(db=>new Promise((res,rej)=>{
+    const rq=db.transaction('photos').objectStore('photos').get(id);
+    rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>rej(rq.error);
+  })).catch(()=>null);
+}
+function photoDel(id){if(!id)return;idbOpen().then(db=>{db.transaction('photos','readwrite').objectStore('photos').delete(id);}).catch(()=>{});}
+function blobToDataURL(b){return new Promise(res=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res(null);r.readAsDataURL(b);});}
+function dataURLToBlob(u){return fetch(u).then(r=>r.blob()).catch(()=>null);}
+function DEFAULT_FRIDGE(){return [
+  {key:'chicken',stock:1000,expire:''},{key:'egg',stock:900,expire:''},{key:'beef',stock:400,expire:''},
+  {key:'rice',stock:1500,expire:''},{key:'oat',stock:800,expire:''},{key:'bread',stock:300,expire:''},
+  {key:'broccoli',stock:500,expire:''},{key:'tomato',stock:600,expire:''},{key:'banana',stock:700,expire:''},
+  {key:'milk',stock:1000,expire:''},{key:'yogurt',stock:500,expire:''},{key:'nuts',stock:300,expire:''},
+  {key:'sweetpotato',stock:800,expire:''},{key:'pasta',stock:500,expire:''},{key:'shrimp',stock:300,expire:''},
+  {key:'spinach',stock:400,expire:''},{key:'potato',stock:600,expire:''},{key:'oliveoil',stock:500,expire:''}];}
 
 /* ---------- 宏量引擎 ---------- */
 function bmr(p){const s=p.sex==='m'?5:-161;return 10*p.weight+6.25*p.height-5*p.age+s;}
@@ -454,6 +870,7 @@ function cycleAlloc(m,types){
   return wk;
 }
 const TYPEN={high:'高碳',mid:'中碳',low:'低碳'};
+const MUGROUP_N={chest:'胸',back:'背',shoulder:'肩',biceps:'臂·二头',triceps:'臂·三头',leg:'腿臀',core:'核心',other:'其他'};
 
 /* ---------- 课表编排 ---------- */
 function weekPlan(p,monday){
@@ -482,11 +899,11 @@ function weekPlan(p,monday){
       d.title=SPLITS[p.split][d.focus].title;
       d.type=(d.focus==='leg')?'high':'mid';
       d.warm=SPLITS[p.split][d.focus].warm;
-      d.cardio=p.goal==='fat'?'训练后坡走/椭圆 20-25 分钟':'训练后轻有氧 10 分钟（可选）';
+      d.cardio=p.goal==='fat'?'训练后爬楼机 15-20 分钟（中低坡匀速）':'训练后爬楼机 10 分钟排乳酸（可选）';
     }else{
       d.label='休息 · 恢复';
       d.title='休息日';
-      d.cardio=p.goal==='fat'?'快走/骑行 30-40 分钟':'散步 20 分钟';
+      d.cardio=p.goal==='fat'?'爬楼机 30 分钟（心率控制在能说话）或快走':'散步 20 分钟';
       d.type='low';
     }
   });
@@ -517,40 +934,47 @@ const SLOTS_REST=[
   {key:'snack',name:'加餐',time:'15:30',w:.15,pw:.12,cw:.18,fw:.20},
   {key:'dinner',name:'晚餐',time:'18:30',w:.30,pw:.35,cw:.22,fw:.32}
 ];
-function fridgeKeys(cat){return DB.fridge.filter(x=>FOODS[x.key]&&FOODS[x.key].cat===cat).sort((a,b)=>(a.expire||'9999')<(b.expire||'9999')?-1:1).map(x=>x.key);}
-function pick(pool,seed){ // 冰箱同类优先+临期优先，无货时用池子默认
-  const inF=pool.filter(k=>fridgeKeys(FOODS[k].cat).includes(k));
-  const arr=inF.length?inF:pool;
-  return arr[seed%arr.length];
+function fridgeKeys(cat){return (DB.fridge||[]).filter(x=>FO(x.key)&&FO(x.key).cat===cat).sort((a,b)=>(a.expire||'9999')<(b.expire||'9999')?-1:1).map(x=>x.key);}
+function pick(pool,seed){ // 严格冰箱驱动：只用冰箱里有且剩余克重够一餐的食材；类缺货返回 null
+  const inF=pool.filter(k=>{const f=FO(k);const fr=(DB.fridge||[]).find(x=>x.key===k);
+    return f&&f.cat&&fr&&fr.stock>50&&fridgeKeys(f.cat).includes(k);});
+  return inF.length?inF[seed%inF.length]:null;
 }
-function sumN(items){let t={k:0,p:0,c:0,f:0};items.forEach(it=>{const F=FOODS[it.key];const x=it.g/100;t.k+=F.k*x;t.p+=F.p*x;t.c+=F.c*x;t.f+=F.f*x;});return{k:Math.round(t.k),p:Math.round(t.p),c:Math.round(t.c),f:Math.round(t.f)};}
+function sumN(items){let t={k:0,p:0,c:0,f:0};items.forEach(it=>{const F=FO(it.key);const x=it.g/100;t.k+=F.k*x;t.p+=F.p*x;t.c+=F.c*x;t.f+=F.f*x;});return{k:Math.round(t.k),p:Math.round(t.p),c:Math.round(t.c),f:Math.round(t.f)};}
+function fkeyName(useFat,fatKey){return (useFat&&fatKey)?' + '+FO(fatKey).n:'';}
 function buildMeal(dayIdx,slot,dk,dp,dc,dv,dayType,seedBase){
   const pool=POOLS[slot.key],items=[];
   const useProtein=!(slot.key==='pre');       // 练前只碳为主
   const useVeg=['breakfast','lunch','dinner'].includes(slot.key);
   const useFat=['snack','dinner'].includes(slot.key);
-  let prKey=null,crKey=null,vegKey=null,fatKey=null;
+  let prKey=null,crKey=null,vegKey=null,fatKey=null;const miss=[];
   if(slot.key==='snack'&&dayType==='low'){ // 低碳加餐偏向脂肪
-    fatKey='nuts';
+    fatKey=pick(['nuts','avocado'],seedBase);
   }
   // 侧蛋白折减：碳水/蔬菜里也含蛋白，主料锚点只承担约 72%，避免蛋白和热量双超
-  if(useProtein){const dpEff=Math.max(8,dp*0.72);prKey=pick(pool.pr,seedBase+dayIdx*3);items.push({key:prKey,g:r10(dpEff/(FOODS[prKey].p/100))});}
+  if(useProtein){
+    const dpEff=Math.max(8,dp*0.72);
+    prKey=pick(pool.pr,seedBase+dayIdx*3);
+    if(prKey!==null)items.push({key:prKey,g:r10(dpEff/(FO(prKey).p/100))});else miss.push('蛋白');
+  }
   crKey=pick(pool.cr,seedBase+dayIdx*5+1);
-  items.push({key:crKey,g:r10(dc/(FOODS[crKey].c/100))});
-  if(useVeg){vegKey=pick(['broccoli','spinach','tomato','cucumber','asparagus','pepper','cabbage','mushroom'],seedBase+dayIdx*2);items.push({key:vegKey,g:150});}
-  if(['lunch','dinner'].includes(slot.key)&&FOODS[prKey]&&['chicken','beef','pork','salmon','shrimp','basa','tofu'].includes(prKey)){
+  if(crKey!==null)items.push({key:crKey,g:r10(dc/(FO(crKey).c/100))});else miss.push('碳水');
+  if(useVeg){vegKey=pick(['broccoli','spinach','tomato','cucumber','asparagus','pepper','cabbage','mushroom'],seedBase+dayIdx*2);
+    if(vegKey!==null)items.push({key:vegKey,g:150});else miss.push('蔬菜');}
+  if(['lunch','dinner'].includes(slot.key)&&prKey&&['chicken','beef','pork','salmon','shrimp','basa','tofu'].includes(prKey)){
     const method=['煎','烤','蒸','水煮'][ (seedBase+dayIdx)%4 ];
     if(method==='煎'){items.push({key:'oliveoil',g:OIL_G});}
     items.method=method;
   }
-  if(useFat&&!fatKey){fatKey=(seedBase+dayIdx)%2?'nuts':'avocado';items.push({key:fatKey,g:10+ (slot.key==='snack'?5:8)});}
+  if(useFat&&!fatKey){fatKey=pick(['nuts','avocado'],seedBase+dayIdx);
+    if(fatKey!==null)items.push({key:fatKey,g:10+ (slot.key==='snack'?5:8)});else miss.push('脂肪');}
   else if(fatKey==='nuts'){items.push({key:'nuts',g:15});}
   let tot=sumN(items);
   // 热量双向收敛：整餐超出档位12%收碳水，低于10%补碳水（保蛋白，碳水浮动±45%）
   if(dk>0){
-    const crIt=items.find(it=>FOODS[it.key].cat==='carb');
+    const crIt=items.find(it=>FO(it.key).cat==='carb');
     if(crIt){
-      const perG=FOODS[crIt.key].k/100;
+      const perG=FO(crIt.key).k/100;
       if(tot.k>dk*1.12){
         const cut=Math.min((tot.k-dk*1.08)/perG, crIt.g*0.45);
         if(cut>2){crIt.g=Math.max(20,r10(crIt.g-cut));tot=sumN(items);}
@@ -560,11 +984,11 @@ function buildMeal(dayIdx,slot,dk,dp,dc,dv,dayType,seedBase){
       }
     }
   }
-  const fname=useProtein?FOODS[prKey].n+' + ':'';
-  const vname=useVeg?' + '+FOODS[vegKey].n:'';
+  const fname=(useProtein&&prKey)?FO(prKey).n+' + ':'';
+  const vname=(useVeg&&vegKey)?' + '+FO(vegKey).n:'';
   return {slot:slot.key,name:slot.name,time:slot.time,items:items,method:items.method||'—',
-    dish:fname+FOODS[crKey].n+vname +(useFat?' + '+FOODS[fatKey].n:''),
-    tot:tot,swapSeed:seedBase};
+    dish:fname+(crKey?FO(crKey).n:'')+(fkeyName(useFat,fatKey))+vname,
+    tot:tot,swapSeed:seedBase,missing:miss};
 }
 function genDayMeals(p,plan,di){
   const day=plan.days[di];
@@ -581,14 +1005,35 @@ function recalcDay(d){
   d.actual={k:Math.round(t.k),p:Math.round(t.p),c:Math.round(t.c),f:Math.round(t.f)};
   d.gap=d.target.kcal-d.actual.k;
 }
-function genPlan(p,pid){
-  const plan=weekPlan(p,new Date());
+/* ---------- 计划版本管理（v1.0）：改档案/重排不覆盖已完成记录，旧版进 history ---------- */
+function planHasProgress(plan){
+  if(!plan||!plan.days)return false;
+  return plan.days.some(d=>(d.done&&Object.keys(d.done).length)||(d.rpe&&Object.keys(d.rpe).length)||(d.meals||[]).some(m=>m.edited));
+}
+function archivePlan(pid,plan){
+  if(!plan)return;
+  DB.history[pid]=DB.history[pid]||{};
+  DB.history[pid][plan.monday+'#v'+(plan.v||1)]=plan;
+}
+function genPlan(p,pid,opts){
+  opts=opts||{};
+  const old=DB.plans[pid];
+  const plan=weekPlan(p,mondayOf(new Date()));
+  plan.v=(old&&old.monday===plan.monday)?((old.v||1)+1):1;   // 计划版本号
+  plan.genAt=Date.now();                                      // 生成时间
+  if(opts.keepProgress&&old&&old.monday===plan.monday){
+    /* 同周重排：按日期把已完成的组数与 RPE 带到新版（done/rpe 属于"已发生的训练"，不许被覆盖） */
+    plan.days.forEach(nd=>{const od=old.days.find(x=>x.date===nd.date);
+      if(od){nd.done=od.done||{};nd.rpe=od.rpe||{};}});
+  }
+  /* 旧版含进度或跨周时归档，绝不静默丢弃 */
+  if(old&&(planHasProgress(old)||old.monday!==plan.monday))archivePlan(pid,old);
   plan.days.forEach((d,di)=>genDayMeals(p,plan,di));
   DB.plans[pid]=plan;
 }
 function regenMeals(di){
-  const pid=DB.cur,p=DB.persons[pid],plan=DB.plans[pid];
-  const day=plan.days[di];
+  const plan=planOf();if(!plan)return;
+  const day=plan.days[di];if(!day)return;
   const m=day.target;
   const slots=day.type==='low'?SLOTS_REST:SLOTS_TRAIN;
   const pk=slots.reduce((s,x)=>s+x.pw,0),ck=slots.reduce((s,x)=>s+x.cw,0);
@@ -599,8 +1044,8 @@ function regenMeals(di){
 }
 
 /* ---------- 状态 ---------- */
-let view={tab:'today',day:null}; // day=计划内索引
-function planOf(pid){return DB.plans[pid||DB.cur];}
+let view={tab:'today',day:null,btab:'rec'}; // day=计划内索引 · btab=身材页子页(rec/photo/trend)
+function planOf(pid){return DB.plans[pid||curKey()];}
 function todayIdx(){
   const plan=planOf();if(!plan)return null;
   const t=dstr(new Date());
@@ -608,31 +1053,48 @@ function todayIdx(){
   return null;
 }
 function person(){return DB.persons[DB.cur];}
-function pName(pid){pid=pid||DB.cur;return DB.persons[pid].name||(pid==='him'?'他':'她');}
+function pName(idx){idx=(idx===undefined||idx===null)?DB.cur:idx;const pp=DB.persons[idx];if(!pp)return '成员';return pp.name||('成员'+(idx+1));}
 
 /* ---------- 页面渲染 ---------- */
+const TAB_NAME={today:'今日',train:'训练',diet:'饮食',body:'身材',me:'我的'};
 function go(tab){
+  if(!$('tab-'+tab))return;          /* 未知 tab（如旧版 msg）直接忽略，防脚本报错 */
   view.tab=tab;
   document.querySelectorAll('.tab').forEach(s=>s.classList.remove('on'));
   $('tab-'+tab).classList.add('on');
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('pageTitle').textContent=TAB_NAME[tab]||'今日';
+  if(tab==='body')$('pageSub').textContent='体重 / 围度 / 身材照片 · 记录与趋势';
+  if(tab==='me')$('pageSub').textContent='档案 · 成员 · 数据与备份';
   if(tab==='today')renderToday();
   if(tab==='train')renderTrain();
   if(tab==='diet')renderDiet();
+  if(tab==='body')renderBody();
   if(tab==='me')renderMe();
   window.scrollTo({top:0});
 }
-function switchPerson(){DB.cur=DB.cur==='him'?'her':'him';save();renderTop();go(view.tab);toast('已切换到 '+pName()+' 的计划');}
+function switchPerson(){
+  if(DB.persons.length<2){toast('当前只有一位成员，可在「我的 → 成员管理」添加');return;}
+  DB.cur=DB.cur===0?1:0;view.day=null;ensureWeek();
+  save();renderTop();go(view.tab);toast('已切换到 '+pName()+' 的计划');
+}
 function renderTop(){
   const p=person(),tid=todayIdx();
   const t=p.goal==='fat'?'减脂期':'增肌期';
   const sp=p.split===5?'五分化':'三分化';
   const ti=tid!==null?planOf().days[tid]:null;
-  const sub=ti? (CN_D[new Date(ti.date).getDay()==0?6:new Date(ti.date).getDay()-1]+' · '+TYPEN[ti.type]+'日 · '+t+' · '+sp) : '生成计划后开始 · '+t;
+  const sub=ti? (ti.date.slice(5).replace('-','/')+' 周'+CN_D[tid]+' · '+TYPEN[ti.type]+'日 · '+t+' · '+sp) : '生成计划后开始 · '+t;
   $('pageSub').textContent=sub;
   $('whoPill').textContent=pName()+' · '+p.weight+'kg';
 }
 
+function macroCell(label,act,tgt,unit){
+  const df=act-tgt;
+  const pctOk=Math.abs(df)<=tgt*0.15;
+  const col=pctOk?'var(--ok)':(df>0?(df>tgt*0.3?'var(--bad)':'var(--warn)'):'var(--warn)');
+  const sym=df>1?'▲':(df<-1?'▼':'✓');
+  return `<div class="kpi"><b style="color:${col}">${act}<small style="font-size:10px;color:var(--sub)">/${tgt}${unit}</small> <small style="color:${col}">${sym}</small></b><span>${label}（差 ${df>0?'+':''}${Math.round(df)}）</span></div>`;
+}
 function renderToday(){
   const tid=todayIdx();
   const p=person();
@@ -641,9 +1103,14 @@ function renderToday(){
     <div class="note">为 ${esc(pName())} 生成本周训练 + 饮食计划，体重宏量会按当前档案重新计算。</div>
     <button class="btn wide" style="margin-top:14px" onclick="genNow()">生成本周计划</button></div>`;return;}
   const plan=planOf(),d=plan.days[tid];
-  const doneN=d.ex.filter(e=>(d.done[e]||0)>=EXLIB[e].sets).length;
-  const allDone=d.ex.length&&d.ex.every(e=>(d.done[e]||0)>=EXLIB[e].sets);
-  const ck=DB.checkins[DB.cur][d.date];
+  const ckAll=(DB.checkins[curKey()]||{});
+  const wkWs=plan.days.map(dd=>ckAll[dd.date]&&ckAll[dd.date].w).filter(x=>x);
+  const wkW={n:wkWs.length,tw:(wkWs.length>=2)?(wkWs[wkWs.length-1]-wkWs[0]):null};
+  const doneN=d.ex.filter(e=>(d.done[e]||0)>=adjEx(e).sets).length;
+  const allDone=d.ex.length&&d.ex.every(e=>(d.done[e]||0)>=adjEx(e).sets);
+  const ck=(DB.checkins[curKey()]||{})[d.date];
+  const act=intakeSum(d.date);          // v1.0：实际摄入（确认"吃了"+拍照记录）；计划食谱只做预测
+  const gap=d.target.kcal-act.k;
   const html=`
   <div class="card">
     <h2>今日训练 <span class="more">${d.ex.length?doneN+' / '+d.ex.length:'休息日'}</span></h2>
@@ -651,7 +1118,7 @@ function renderToday(){
       <div class="big" style="font-size:20px">${d.title} · ${TYPEN[d.type]}日</div>
       <div class="muted" style="margin-top:4px">${d.label}</div>
       <div class="bar"><i style="width:${d.ex.length?doneN/d.ex.length*100:0}%"></i></div>
-      <div class="tagline">${d.ex.map(e=>`<span class="tag">${EXLIB[e].name} ${EXLIB[e].sets}×${EXLIB[e].reps.split(' ')[0]}</span>`).join('')}</div>
+      <div class="tagline">${d.ex.map(e=>{const E=adjEx(e);return `<span class="tag">${E.name} ${E.sets}组×${repsHigh(E)}次</span>`;}).join('')}</div>
       <button class="btn wide" style="margin-top:14px" onclick="openPlayerFromToday()">${allDone?'再次跟练':'开始跟练'}</button>
     `:`
       <div class="big" style="font-size:20px">休息日</div>
@@ -662,32 +1129,53 @@ function renderToday(){
   <div class="card">
     <h2>今日饮食 <span class="more" onclick="go('diet')">看食谱</span></h2>
     <div class="kpis">
-      <div class="kpi"><b>${d.target.kcal}</b><span>目标 kcal</span></div>
-      <div class="kpi ${d.gap>=0?'':''}"><b>${d.actual.k}</b><span>已排 kcal</span></div>
-      <div class="kpi"><b style="color:${Math.abs(d.gap)<=100?'var(--ok)':'var(--warn)'}">${d.gap>=0?'+':''}${d.gap}</b><span>缺口 kcal</span></div>
+      ${macroCell('蛋白',act.p,d.target.p,'g')}
+      ${macroCell('碳水',act.c,d.target.c,'g')}
+      ${macroCell('脂肪',act.f,d.target.f,'g')}
+      <div class="kpi"><b style="color:#2f7cf6">${waterOf(d.date)}<small style="font-size:10px;color:var(--sub)">/${waterGoal()}</small></b><span>饮水ml</span></div>
     </div>
-    <div class="bar"><i style="width:${Math.min(100,d.actual.k/d.target.kcal*100)}%"></i></div>
-    <div class="note" style="margin-top:10px">蛋白 ${d.actual.p}/${d.target.p}g ${d.actual.p>=d.target.p*0.95?'✓ 达标':'（偏低）'} · 目标 ${TYPEN[d.type]}：碳 ${d.target.c}g / 脂 ${d.target.f}g</div>
+    <div class="bar"><i style="width:${Math.min(100,act.k/d.target.kcal*100)}%"></i></div>
+    <div class="row" style="margin-top:10px;background:#f4f8fd;border:1px solid #dbe8f8;border-radius:12px;padding:10px 14px">
+      <div><div style="font-size:11px;color:var(--sub)">目标 ${d.target.kcal} kcal · 实吃 ${act.k} · 计划 ${d.actual.k}</div>
+      <div style="font-size:22px;font-weight:800;color:${Math.abs(gap)<=150?'var(--ok)':(gap<0&&gap<-300?'var(--bad)':'var(--warn)')}">${gap>=0?'余':'缺'} ${Math.abs(gap)}<small style="font-size:12px"> kcal</small> <small style="font-size:13px">${Math.abs(gap)<=150?'✓ 接近目标':(gap<0?'▼ 需补足':'▲ 可减量')}</small></div></div>
+      <div style="text-align:right;font-size:11px;color:var(--sub);line-height:1.7">饮水<br>
+      <button class="btn sm line" style="padding:3px 9px" onclick="waterAdd(-250)">−</button> <b style="color:#2f7cf6">${waterOf(d.date)}</b>ml <button class="btn sm line" style="padding:3px 9px" onclick="waterAdd(250)">＋250</button></div>
+    </div>
+    ${act.n?`<div class="tagline"><span class="tag warn">📷 实际已吃 ${act.k} kcal · 蛋白 ${act.p}g / 碳 ${act.c}g / 脂 ${act.f}g（${act.n} 条记录，库存已扣）</span></div>`:'<div class="tagline"><span class="tag">今日还没记实际摄入 → 饮食页每餐点「替换」确认吃了</span></div>'}
   </div>
   <div class="card">
-    <h2>身体打卡</h2>
+    <h2>身体打卡 <span class="muted" style="font-size:11px;font-weight:400">晨起空腹 · 同一秤</span></h2>
     <div class="row">
       <div><div class="big">${ck&&ck.w?ck.w:p.weight}<small>kg</small></div>
-      <div class="muted" style="margin-top:2px">${ck&&ck.w?'已记录':'晨起空腹称重'}</div></div>
+      <div class="muted" style="margin-top:2px">${ck&&ck.w?('今日已记录'+(wkW.tw!==null?' · 较本周初 '+(wkW.tw>=0?'+':'')+wkW.tw.toFixed(1)+'kg':'')):'还没称'}</div></div>
       <button class="btn ghost sm" onclick="openWeight()">${ck&&ck.w?'改体重':'记录体重'}</button>
+      <button class="btn ghost sm" onclick="openMeasure()">围度</button>
     </div>
-    <div class="setline"><span>${plan.macro.kcal} kcal/日均 · ${p.goal==='fat'?'减脂':'增肌'} · ${TYPEN[d.type]}日</span>
-    <span>${wkTrainDone()} 次已完成</span></div>
+    <div class="bar"><i style="width:${Math.min(100,wkW.n/7*100)}%"></i></div>
+    <div class="setline"><span>本周打卡 ${wkW.n}/7 天</span><span>${plan.macro.kcal} kcal/日均 · ${TYPEN[d.type]}日 · ${wkTrainDone()} 次练完</span></div>
+    ${(function(){const lm=lastMeasure();if(!lm)return '<div class="setline"><span>围度还没记过</span><span>点「围度」量一次，减脂/增肌看维度比看体重更准</span></div>';
+      return `<div class="setline"><span>围度 ${lm.date.slice(5).replace('-','/')}</span><span>${MEAS_KEY.filter(([k])=>lm.v[k]).map(([k,n])=>n+' '+lm.v[k]).join(' · ')}</span></div>`;})()}
   </div>`;
   $('todayWrap').innerHTML=html;
 }
-function wkTrainDone(){const plan=planOf();if(!plan)return 0;return plan.days.filter(d=>d.focus&&d.ex.every(e=>(d.done[e]||0)>=EXLIB[e].sets)).length;}
-function genNow(){const pid=DB.cur;genPlan(person(),pid);save();renderTop();go(view.tab);toast('已为 '+pName()+' 生成本周计划');}
+function wkTrainDone(){const plan=planOf();if(!plan)return 0;return plan.days.filter(d=>d.focus&&d.ex.every(e=>(d.done[e]||0)>=adjEx(e).sets)).length;}
+function genNow(){const key=curKey();genPlan(person(),key,{keepProgress:true});save();renderTop();go(view.tab);toast('已为 '+pName()+' 生成本周计划');}
+/* 周期对齐：计划所属周若不是本周，自动归档旧周并生成新周（跟随手机实际日期） */
+function ensureWeek(){
+  if(!DB.persons.length)return;
+  const key=curKey(),mon=dstr(mondayOf(new Date()));
+  const plan=DB.plans[key];
+  if(!plan||plan.monday!==mon||!plan.days||plan.days.length!==7){
+    genPlan(DB.persons[DB.cur],key,{keepProgress:true});save();view.day=null;   // genPlan 内部负责旧周归档
+    return true;
+  }
+  return false;
+}
 
 function weekChips(active){
   const plan=planOf();const t=dstr(new Date());
   return plan.days.map((d,i)=>`<div class="wd ${i===active?'on':''} ${d.date===t?'today':''}" onclick="pickDay(${i})">
-    <b>${CN_D[i]}</b><span>${TYPEN[d.type]}</span></div>`).join('');
+    <b>${d.date===t?'今':CN_D[i]}</b><span>${d.date.slice(5).replace('-','/')}</span></div>`).join('');
 }
 function pickDay(i){view.day=i;if(view.tab==='train')renderTrain();if(view.tab==='diet')renderDiet();}
 
@@ -700,12 +1188,26 @@ function renderTrain(){
     <div class="weekstrip">${weekChips(i)}</div>
     <div class="note">高碳对齐腿日，低碳对齐休息日，蛋白每天恒定、分餐间隔 ≤4 小时。</div></div>`;
   html+=`<div class="card"><h2>${d.title} <span class="more">${d.date}</span></h2>
-    ${d.focus?`<div class="muted" style="margin-bottom:10px">${d.label} · ${d.cardio}</div>
+    ${d.focus?`<div class="muted" style="margin-bottom:10px">${d.label} · ${d.cardio} · 约 ${estMin(d)} 分钟</div>
     <div class="exlist">${d.ex.map((e,ei)=>{
-      const E=EXLIB[e],dn=d.done[e]||0,fin=dn>=E.sets;
+      const E=adjEx(e),dn=d.done[e]||0,fin=dn>=E.sets;
+      const lp=lastPerf(e);                    // 上次该动作（跨周带史）
+      const tp=todayPerf(e);                   // 本次（今天已完成的组）
+      const lpW=lp&&lp.sets.length?lp.sets[lp.sets.length-1].w:0;
+      const lpReps=lp&&lp.sets.length?lp.sets.map(s=>s.reps).join('/'):'';
+      const lpTxt=lp&&lp.sets.length
+        ?`<b>${lpW>0?lpW+'kg':'自重'}</b>&nbsp;× ${lpReps} <span class="cmp">（${lp.sets.length}组 · ${lp.date.slice(5).replace('-','/')}）</span>`
+        :(tp?'<span class="cmp">首次记录（今天即基准）</span>':'<span class="cmp">首次练这个动作</span>');
+      const tpTxt=tp
+        ?`<b>${tp.w>0?tp.w+'kg':'自重'}</b>&nbsp;× ${tp.reps.join('/')} <span class="cmp">（${tp.n}/${E.sets}组）</span>`
+        :'<span class="cmp">还没开始</span>';
       return `<div class="ex ${fin?'done':''}" onclick="openPlayer(${ei})">
         <div class="num">${fin?'✓':ei+1}</div>
-        <div class="info"><b>${E.name}</b><span>${E.sets} 组 × ${E.reps} · 组歇 ${E.rest}s · ${E.mu} · ${dn}/${E.sets}</span></div>
+        <div class="info"><b>${E.name}${E.adjNote?`<span class="adjNote">${E.adjNote}</span>`:''}<span onclick="event.stopPropagation();openExSwap(${ei})" style="font-weight:400;font-size:10px;color:var(--pri);border:1px solid #cfe0f6;border-radius:6px;padding:0 5px;margin-left:6px;white-space:nowrap">换 ⇄</span></b>
+          <span>${E.sets} 组 × ${E.reps} · 组歇 ${E.rest}s · ${E.mu} · ${dn}/${E.sets}</span>
+          <div class="perf2"><span class="pl">上次</span>${lpTxt}</div>
+          <div class="perf2"><span class="pl">本次</span>${tpTxt}</div>
+        </div>
         <div class="go">${fin?'已完成':'跟练'}</div></div>`;}).join('')}</div>
     <div class="setline"><span>${d.target.kcal} kcal · ${TYPEN[d.type]}日</span><span>点动作进入跟练播放器</span></div>`
     :`<div class="muted">${d.cardio}</div><div class="note" style="margin-top:8px">休息日走低碳（${d.target.c}g），脂肪上调至 ${d.target.f}g，蔬菜 500-800g。</div>`}
@@ -715,6 +1217,7 @@ function renderTrain(){
   html+=`<div class="card"><h2>本周碳循环安排</h2>
     ${plan.days.map((dd,ii)=>`<div class="li"><div class="n"><b>周${CN_D[ii]} · ${dd.title}</b><span>${TYPEN[dd.type]} · 碳 ${dd.target.c}g / 蛋白 ${dd.target.p}g / 脂 ${dd.target.f}g · ${dd.target.kcal} kcal</span></div></div>`).join('')}
     <button class="btn line wide" style="margin-top:12px" onclick="regenWeek()">重新生成本周（换菜/换排序）</button></div>`;
+  html+=volumeCardHTML();
   $('trainWrap').innerHTML=html;
 }
 function openWarm(wi){const d=planOf().days[view.day];openInfo('热身要点（谭师两段式）','先放松再激活：'+d.warm[wi]+'。热身的运动模式要贴合主训练；弹力带幅度控制在张力内，别甩幅度。');}
@@ -722,114 +1225,683 @@ function openInfo(t,c){$('sheet').innerHTML=`<h3>${t}</h3><div class="note" styl
   <button class="btn wide" style="margin-top:14px" onclick="closeSheet()">知道了</button>`;openSheet();}
 function openSheet(){$('sheet').classList.add('on');$('mask').classList.add('on');}
 function closeSheet(){$('sheet').classList.remove('on');$('mask').classList.remove('on');}
-function regenWeek(){genPlan(person(),DB.cur);save();view.day=null;renderTop();go(view.tab);toast('已重新生成本周');}
+function regenWeek(){genPlan(person(),curKey(),{keepProgress:true});save();view.day=null;renderTop();go(view.tab);toast('已重新生成本周，训练进度与打卡保留');}
 
 function renderDiet(){
   const plan=planOf();if(!plan){$('dietWrap').innerHTML='<div class="card">还没有计划。<button class="btn wide" style="margin-top:10px" onclick="genNow()">生成本周计划</button></div>';return;}
   const i=view.day!==null&&view.day!==undefined?view.day:(todayIdx()!==null?todayIdx():0);
   view.day=i;const d=plan.days[i];
-  const gapOk=Math.abs(d.gap)<=100;
+  const act=intakeSum(d.date);   // v1.0：营养统计以实际摄入为准；计划食谱只做预测
+  const gap=d.target.kcal-act.k;
+  const gapOk=Math.abs(gap)<=100;
   let html=`<div class="card"><h2>本周食谱 <span class="more" onclick="regenMenu()">整周换一批</span></h2>
     <div class="weekstrip">${weekChips(i)}</div><div class="note">按冰箱库存搭配，临期食材优先用掉。</div></div>`;
+  /* v1.1 · P1-3 快捷记录：最近吃过的一餐点一下复刻到今天 */
+  const recents=recentIntakeRows(4);
+  if(recents.length){
+    html+=`<div class="card"><h2>快捷记录 <span class="more">最近吃过 · 点一下记到今天</span></h2>
+      ${recents.map(r=>`<div class="li" style="cursor:pointer" onclick="quickEat('${r.id}')">
+        <div class="n"><b>${esc(r.name||'一餐')}</b><span>${(r.date||'').slice(5).replace('-','/')}${r.time?' '+r.time:''} · ${r.k||0} kcal · P${r.p||0}/C${r.c||0}/F${r.f||0}</span></div>
+        <div class="k" style="color:var(--pri)">复刻 ›</div></div>`).join('')}
+      <div class="note" style="margin-top:8px">复刻=把当时那餐原样记到今天（含每种食材克重），库存同步扣减；记错了在这餐记录里删掉，库存自动恢复。</div>
+    </div>`;
+  }
   html+=`<div class="card"><h2>周${CN_D[i]} · ${TYPEN[d.type]}日 <span class="more">目标 ${d.target.kcal} kcal</span></h2>
-    <div class="kpis" style="margin-bottom:12px">
-      <div class="kpi"><b>${d.actual.k}</b><span>已排 kcal</span></div>
-      <div class="kpi"><b style="color:${gapOk?'var(--ok)':'var(--warn)'}">${d.gap>=0?'+':''}${d.gap}</b><span>缺口 kcal</span></div>
-      <div class="kpi"><b>${d.actual.p}</b><span>蛋白 g / 目标 ${d.target.p}</span></div>
+    <div class="kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">
+      ${macroCell('蛋白',act.p,d.target.p,'g')}
+      ${macroCell('碳水',act.c,d.target.c,'g')}
+      ${macroCell('脂肪',act.f,d.target.f,'g')}
+      <div class="kpi"><b style="color:${gapOk?'var(--ok)':'var(--warn)'}">${gap>=0?'+':''}${gap}<small style="font-size:11px"> ${gap>=0?'盈余':'缺口'}</small></b><span>实吃热量（目标 ${d.target.kcal} · 计划 ${d.actual.k}）</span></div>
     </div>
-    ${d.meals?d.meals.map((m,mi)=>`<div class="meal">
+    ${d.meals?d.meals.map((m,mi)=>{
+      const missTag=(m.missing&&m.missing.length)?m.missing.map(x=>`<span class="missTag">冰箱缺${x}</span>`).join(''):'';
+      const eatenN=intakeArr(d.date).filter(r=>r.slot===m.slot).length;
+      return `<div class="meal">
       <div class="t">${m.time}</div>
-      <div class="n"><b>${m.dish}</b>
-      <span>${m.items.map(it=>FOODS[it.key].n+' '+it.g+'g').join(' · ')} ${m.method!=='—'?'· '+m.method:''}</span></div>
+      <div class="n"><b>${m.dish||'（待补食材）'}${missTag}${eatenN?`<span class="tag" style="font-size:10px;background:#e8f4ee;border-color:#cde9dc;color:#177a56;margin-left:5px">已吃✓${eatenN>1?eatenN:''}</span>`:''}</b>
+      <span>${m.items.map(it=>FO(it.key).n+' '+it.g+'g').join(' · ')} ${m.method!=='—'?'· '+m.method:''}</span></div>
       <div class="k">${m.tot.k}<span>P ${m.tot.p}g</span></div>
       <div class="sw" onclick="openSwap(${mi})">替换</div>
-    </div>`).join(''):'<div class="note">本日未安排</div>'}
-    <div class="setline"><span>碳 ${d.actual.c||'—'}g · 脂 ${d.target.f}g 档</span><span><span class="more" onclick="regenDayMenu(${i})" style="color:var(--pri);cursor:pointer">本日换一批</span></span></div>
+    </div>`;}).join(''):'<div class="note">本日未安排</div>'}
+    <div class="setline"><span>计划碳 ${d.actual.c||'—'}g · 脂 ${d.target.f}g 档 · <b style="font-weight:600">实际已吃：${act.k} kcal / ${act.p}g 蛋白 · ${act.n} 条记录</b></span><span><span class="more" onclick="regenDayMenu(${i})" style="color:var(--pri);cursor:pointer">本日换一批</span></span></div>
+    <div class="note" style="margin-top:6px">计划与实际都在每餐的「替换」里：上面改食谱，下面「按计划吃 / 改克数再吃 / 拍照」记实际。</div>
   </div>`;
   // 冰箱
-  html+=`<div class="card"><h2>冰箱库存 <span class="more" onclick="openFridge()">管理</span></h2>
-    ${DB.fridge.slice(0,8).map(f=>{const F=FOODS[f.key];if(!F)return '';return `<div class="li"><div class="n"><b>${F.n}</b><span>${f.stock}g${f.expire?' · 临期 '+f.expire.slice(5):''}</span></div></div>`;}).join('')}
+  html+=`<div class="card"><h2>冰箱库存 <span class="more" onclick="openFridge()">管理</span> <span class="muted" style="font-size:10px;font-weight:400">确认吃了自动扣减</span></h2>
+    ${DB.fridge.slice(0,8).map(f=>{const F=FO(f.key);if(!F)return '';return `<div class="li"><div class="n"><b>${F.n}</b><span>${Math.round(f.stock)}g${f.expire?' · 临期 '+f.expire.slice(5):''}</span></div></div>`;}).join('')}
     ${DB.fridge.length>8?`<div class="note">等 ${DB.fridge.length-8} 项……点「管理」查看</div>`:''}
     <button class="btn ghost wide" style="margin-top:10px" onclick="openShopping()">本周采购清单</button>
   </div>`;
   $('dietWrap').innerHTML=html;
 }
-function regenMenu(){if(confirm('整周重新搭配？已替换过的也会重排。')){genPlan(person(),DB.cur);save();renderDiet();toast('已整周重排');}}
+function regenMenu(){if(confirm('整周重新搭配？已替换过的也会重排（训练与打卡记录保留）。')){genPlan(person(),curKey(),{keepProgress:true});save();renderDiet();toast('已整周重排');}}
 function regenDayMenu(i){regenMeals(i);renderDiet();toast('本日已换一批');}
 
-/* ---------- 替换引擎 ---------- */
-function openSwap(mi){
-  const d=planOf().days[view.day];const m=d.meals[mi];
-  const prIt=m.items.find(it=>FOODS[it.key].cat==='protein'&&it.key!=='oliveoil');
-  const crIt=m.items.find(it=>FOODS[it.key].cat==='carb');
-  const pool=POOLS[m.slot];
-  const cands=[];
-  if(prIt&&pool){
-    pool.pr.filter(k=>k!==prIt.key).forEach(k=>{
-      const g=r10(prIt.g*FOODS[prIt.key].p/FOODS[k].p);
-      const items=m.items.map(it=>it.key===prIt.key?{key:k,g:g}:it);
-      const tot=sumN(items);
-      cands.push({type:'蛋白',food:k,g:g,tot:tot,items:items});
-    });
-  }
-  if(crIt&&pool){
-    pool.cr.filter(k=>k!==crIt.key).slice(0,3).forEach(k=>{
-      const g=r10(crIt.g*FOODS[crIt.key].c/FOODS[k].c);
-      const items=m.items.map(it=>it.key===crIt.key?{key:k,g:g}:it);
-      const tot=sumN(items);
-      cands.push({type:'碳水',food:k,g:g,tot:tot,items:items});
-    });
-  }
-  cands.sort((a,b)=>Math.abs(a.tot.k-m.tot.k)-Math.abs(b.tot.k-m.tot.k));
-  const top=cands.slice(0,6);
-  const stock=k=>DB.fridge.some(f=>f.key===k)?'冰箱有货':'需采购';
-  $('sheet').innerHTML=`<h3>替换 · ${esc(m.dish)}</h3>
-    <div class="sub2">只改这一餐，其余不动；克数按同类等量折算，缺口实时更新。当前本餐 ${m.tot.k} kcal · P ${m.tot.p}g</div>
-    ${top.map((c,ci)=>{const dk=c.tot.k-m.tot.k;const gap=d.gap-dk;
-      return `<div class="opt" onclick="applySwap(${mi},${ci})">
-      <div class="o1"><b>${FOODS[c.food].n} ${c.g}g（换${c.type}）</b><span>整餐改为：${c.items.map(it=>FOODS[it.key].n+' '+it.g+'g').join(' · ')} · ${stock(c.food)}</span></div>
-      <div class="o2"><b class="${dk>0?'up':'down'}">热量 ${dk>0?'+':''}${dk}</b><span>缺口 ${gap>=0?'+':''}${gap}</span></div>
-    </div>`;}).join('')}
-    <div class="hr"></div>
-    <div class="note">替换后只影响当天；整餐缺可换种类时，先去「饮食 → 冰箱」补点食材。</div>`;
-  window._swapItems={};
-  top.forEach((c,ci)=>{window._swapItems[ci]=c.items;});
-  openSheet();
+/* ---------- 拍照记录（当日实际摄入 · 增删改查） ---------- */
+/* ---------- 拍照记录（照片+食材强绑定 · 搜索/手输/新建自定义） ---------- */
+let PH={editing:null,tmpImg:'',rows:[],meal:''};
+/* 统一食材行组件：输入框搜索 + 克数 + 热量 + 删除，支持新建自定义 */
+function foodRowHTML(cls,i,r){
+  return `<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+    <input class="${cls}N" data-i="${i}" value="${esc(r.name||'')}" placeholder="输入食材名（搜索/新建）" style="flex:2;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 8px;font-family:inherit;background:#fbfdff;font-size:13px">
+    <input type="number" inputmode="numeric" class="${cls}G" data-i="${i}" placeholder="g" value="${r.g||''}" style="flex:none;width:62px;border:1px solid var(--line);border-radius:10px;padding:9px;font-family:inherit;background:#fbfdff">
+    <b class="${cls}K" data-i="${i}" style="flex:none;min-width:56px;text-align:right;font-size:11.5px">${(r.name&&r.k)?Math.round(r.k*(r.g||0)/100)+'k':'—'}</b>
+    <button class="btn sm line" style="flex:none;padding:6px 9px" onclick="${cls==='ph'?'phDelRow':'mealDelRow'}(${i})">×</button>
+  </div><div class="sugBox" id="${cls}Sug${i}" style="margin:-2px 0 8px"></div>`;
 }
-function applySwap(mi,ci){
-  const d=planOf().days[view.day];const m=d.meals[mi];
-  m.items=window._swapItems[ci];
-  m.tot=sumN(m.items);
-  const pr=m.items.find(it=>FOODS[it.key].cat==='protein'&&it.key!=='oliveoil');
-  const cr=m.items.find(it=>FOODS[it.key].cat==='carb');
-  const vg=m.items.find(it=>FOODS[it.key].cat==='veg');
-  m.dish=(pr?FOODS[pr.key].n+' + ':'')+FOODS[cr.key].n+(vg?' + '+FOODS[vg.key].n:'');
+function matchFoods(q){
+  q=(q||'').trim();if(!q)return [];
+  return ALLKEYS().map(k=>({k:k,f:FO(k)})).filter(x=>x.f&&x.f.n&&x.f.n.includes(q)).slice(0,6);
+}
+function bindFoodRows(cls,getRows,refresh,ctxName){
+  document.querySelectorAll('.'+cls+'N').forEach(inp=>{
+    inp.oninput=()=>{const i=+inp.dataset.i;const q=inp.value;
+      const box=document.getElementById(cls+'Sug'+i);
+      if(!q.trim()){box.innerHTML='';getRows()[i].key='';getRows()[i].name=q;refresh();return;}
+      const ms=matchFoods(q);
+      let html=ms.map(m=>`<span class="sugI" data-k="${m.k}" data-n="${esc(m.f.n)}" style="display:inline-block;font-size:12px;background:#eef4ff;border:1px solid #cfe2ff;border-radius:14px;padding:5px 10px;margin:2px;cursor:pointer">${esc(m.f.n)} <i style="font-style:normal;color:#7c8899">${m.f.k}kcal/100g</i></span>`).join('');
+      if(!ms.length||ms.every(m=>m.f.n!==q.trim())){
+        html+=`<span class="sugNew" style="display:inline-block;font-size:12px;background:#f3ecff;border:1px solid #d8c6f5;border-radius:14px;padding:5px 10px;margin:2px;cursor:pointer;color:#6a4db0">＋ 新建自定义「${esc(q.trim())}」</span>`;
+      }
+      box.innerHTML=html;
+      box.querySelectorAll('.sugI').forEach(el=>el.onclick=()=>{
+        const k=el.dataset.k;
+        const f=FO(k);
+        getRows()[i]={key:k,name:f.n,g:getRows()[i].g||120,k:f.k,p:f.p,c:f.c,f:f.f};
+        inp.value=f.name;box.innerHTML='';refresh();
+      });
+      box.querySelectorAll('.sugNew').forEach(el=>el.onclick=()=>{
+        window.__pending={cls:cls,i:i,name:q.trim()};
+        quickNewFood(q.trim());
+      });
+    };
+  });
+  document.querySelectorAll('.'+cls+'G').forEach(inp=>{
+    inp.oninput=()=>{const i=+inp.dataset.i;getRows()[i].g=parseFloat(inp.value)||0;refresh();};
+  });
+}
+/* 常见食物营养参考库（每100g）——新建自定义时自动预填，免手输 */
+const PRESETS={
+  '烧鸭':{cat:'protein',k:238,p:19,c:0,f:17},'即食鸡胸':{cat:'protein',k:118,p:23,c:2,f:2.5},
+  '鸡胸肉肠':{cat:'protein',k:116,p:14,c:6,f:5},'牛肉丸':{cat:'protein',k:124,p:13,c:8,f:5},
+  '牛腩':{cat:'protein',k:332,p:17,c:1,f:28},'肥牛卷':{cat:'protein',k:288,p:14,c:1,f:26},
+  '猪排骨':{cat:'protein',k:278,p:17,c:0,f:22},'五花肉':{cat:'protein',k:568,p:9,c:0,f:59},
+  '羊里脊':{cat:'protein',k:118,p:20,c:2,f:4},'鳕鱼':{cat:'protein',k:88,p:17,c:0,f:2},
+  '金枪鱼罐头':{cat:'protein',k:116,p:26,c:0,f:1},'蛋白棒':{cat:'protein',k:350,p:33,c:32,f:10},
+  '腐竹':{cat:'protein',k:461,p:45,c:22,f:22},'豆腐丝':{cat:'protein',k:203,p:21,c:8,f:11},
+  '鸡胸肉丸':{cat:'protein',k:112,p:14,c:6,f:4.5},'虾仁滑':{cat:'protein',k:96,p:16,c:5,f:2},
+  '燕麦奶':{cat:'carb',k:45,p:1,c:7,f:1.5},'豆浆':{cat:'carb',k:31,p:3,c:1.2,f:1.6},
+  '全麦贝果':{cat:'carb',k:250,p:10,c:49,f:1.5},'紫薯':{cat:'carb',k:106,p:1.3,c:24,f:0.2},
+  '南瓜':{cat:'carb',k:23,p:1,c:5,f:0.1},'山药':{cat:'carb',k:57,p:1.9,c:12,f:0.2},
+  '藜麦饭':{cat:'carb',k:120,p:4.4,c:21,f:1.9},'螺蛳粉':{cat:'carb',k:170,p:6,c:28,f:4.5},
+  '燕麦麸皮':{cat:'carb',k:330,p:15,c:48,f:7},'糯米饭':{cat:'carb',k:116,p:2.5,c:25,f:0.3},
+  '花生酱':{cat:'fat',k:588,p:25,c:20,f:47},'黑巧克力':{cat:'fat',k:592,p:10,c:24,f:48},
+  '芝士片':{cat:'fat',k:328,p:17,c:6,f:26},'黄油':{cat:'fat',k:888,p:1,c:1,f:98},
+  '腰果':{cat:'fat',k:553,p:18,c:30,f:44},'沙拉酱':{cat:'fat',k:680,p:1,c:2,f:74},
+  '魔芋爽':{cat:'veg',k:28,p:1,c:6,f:0.9},'海带丝':{cat:'veg',k:15,p:1,c:3,f:0.1}
+};
+const CAT_DEF={protein:{k:120,p:20,c:2,f:4},carb:{k:140,p:4,c:30,f:1},fat:{k:600,p:10,c:15,f:55},veg:{k:30,p:1.5,c:5,f:0.2}};
+const CAT_KW=[[/肠|丸|肉|鱼|虾|蛋|鸡|牛|鸭|排|蟹|贝|干|豆|奶昔|protein/,'protein'],
+  [/面|粉|饭|包|饼|麦|米|薯|玉米|粥|粽|馒头|奶$|浆|蕉/,'carb'],
+  [/油|酱|脂|坚果|花生|芝麻|芝士|巧克力|奶油|培根/,'fat'],
+  [/菜|瓜|笋|茄|芽|菌|萝卜|白菜|生菜|西兰花|番茄|黄瓜/,'veg']];
+function guessNutri(name){
+  name=(name||'').trim();
+  if(PRESETS[name])return Object.assign({src:'参考库·'+name,nm:name},PRESETS[name]);
+  for(const k of ALLKEYS()){const f=FO(k);if(f&&f.n===name)return {cat:f.cat,k:f.k,p:f.p,c:f.c,f:f.f,src:'内置库·'+f.n,nm:f.n};}
+  // 模糊：字符重合度
+  let best=null,bs=0;
+  for(const nm in PRESETS){
+    let hit=0;for(const ch of name){if(nm.includes(ch))hit++;}
+    const sc=hit/Math.max(name.length,nm.length);
+    if(sc>bs){bs=sc;best=nm;}
+  }
+  if(best&&bs>=0.4)return Object.assign({src:'近似·'+best,nm:best},PRESETS[best]);
+  let cat='protein';
+  for(const [re,c] of CAT_KW){if(re.test(name)){cat=c;break;}}
+  return Object.assign({cat:cat,src:'按类估算（请核对）'},CAT_DEF[cat]);
+}
+/* 新建自定义食物小表单（sheet 内替换，保存后回到上下文） */
+function quickNewFood(name){
+  const m={protein:'蛋白',carb:'碳水',veg:'蔬菜',fat:'脂肪'};
+  const g=guessNutri(name);
+  $('sheet').innerHTML=`<h3>新建自定义食材 · ${esc(name)}</h3>
+    <div class="sub2">营养值已按内置数据库自动识别（${esc(g.src)}），只管核对/微调；克数在食材行里填。</div>
+    <div class="fgrid">
+      <div class="fld full"><label>分类（已自动）</label><div class="seg" id="qn_cat">${Object.keys(m).map(c=>`<button data-v="${c}" class="${c===g.cat?'on':''}" onclick="segPick('qn_cat','${c}')">${m[c]}</button>`).join('')}</div></div>
+      <div class="fld"><label>热量 kcal/100g</label><input id="qn_k" type="number" value="${g.k}"></div>
+      <div class="fld"><label>蛋白 g</label><input id="qn_p" type="number" step="0.1" value="${g.p}"></div>
+      <div class="fld"><label>碳水 g</label><input id="qn_c" type="number" step="0.1" value="${g.c}"></div>
+      <div class="fld"><label>脂肪 g</label><input id="qn_f" type="number" step="0.1" value="${g.f}"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn wide" onclick="quickNewSave()">保存食材</button>
+      <button class="btn line" onclick="quickNewCancel()">取消</button>
+    </div>
+    <div style="height:50px"></div>`;
+}
+function quickNewCancel(){
+  const pd=window.__pending;
+  if(pd&&pd.cls==='ph')showPhotoSheet(true);
+  else if(pd&&pd.cls==='ml')mealSheet(true);
+  else if(pd&&pd.cls==='fridge')openFridge();
+  else openFoodLib();
+}
+function quickNewSave(){
+  const pd=window.__pending||{cls:'',i:0,name:'新食材'};
+  const cat=$('qn_cat').querySelector('.on').dataset.v;
+  const k='u'+Date.now();
+  DB.foodCustom[k]={n:pd.name,cat:cat,k:parseFloat($('qn_k').value)||0,p:parseFloat($('qn_p').value)||0,c:parseFloat($('qn_c').value)||0,f:parseFloat($('qn_f').value)||0};
+  save();
+  toast('自定义食材「'+pd.name+'」已创建');
+  if(pd.cls==='ph'){PH.rows[pd.i]={key:k,name:pd.name,g:PH.rows[pd.i].g||120,k:DB.foodCustom[k].k,p:DB.foodCustom[k].p,c:DB.foodCustom[k].c,f:DB.foodCustom[k].f};showPhotoSheet(true);}
+  else if(pd.cls==='ml'){MEAL.rows[pd.i]={key:k,g:MEAL.rows[pd.i].g||120};mealSheet(true);}
+  else if(pd.cls==='lib'){DB.fridge.push({key:k,stock:500,expire:''});save();openFoodLib();toast('已创建并放入冰箱（500g）');}
+  else if(pd.cls==='fridge'){DB.fridge.push({key:k,stock:500,expire:''});save();openFridge();toast('「'+pd.name+'」已识别营养并入冰箱（500g）');}
+  else openFoodLib();
+}
+function waterGoal(){const p=person();return p.sex==='f'?1750:2400;}
+function waterOf(date){const w=(DB.water||{})[curKey()]||{};return w[date]||0;}
+function waterAdd(ml){
+  const key=curKey(),t=dstr(new Date());
+  DB.water[key]=DB.water[key]||{};
+  DB.water[key][t]=Math.max(0,(DB.water[key][t]||0)+ml);
+  save();go('today');
+  if(ml>0&&DB.water[key][t]>=waterGoal())toast('今日饮水已达标');
+}
+/* ---------- 实际摄入记录（v1.0）：实际吃了什么的唯一来源；确认"吃了"才扣库存 ---------- */
+function intakeArr(date){const m=DB.intake[curKey()]||{};return m[date]||[];}
+function intakeSum(date){
+  let k=0,p=0,c=0,f=0,n=0;
+  intakeArr(date).forEach(r=>{k+=r.k||0;p+=r.p||0;c+=r.c||0;f+=r.f||0;n++;});
+  return {k:Math.round(k),p:Math.round(p),c:Math.round(c),f:Math.round(f),n:n};
+}
+/* 营养快照：食材库现值算一次固化（库里食材后续改值不改历史） */
+function snapRows(rows){
+  const items=(rows||[]).filter(r=>r&&+r.g>0&&(r.key||r.name)).map(r=>{
+    let F=null;
+    if(r.key)F=FO(r.key);
+    if(F)return {key:r.key,n:F.n,g:+r.g||0,k:F.k,p:F.p,c:F.c,f:F.f};
+    return {key:r.key||'',n:r.name||'食物',g:+r.g||0,k:+r.k||0,p:+r.p||0,c:+r.c||0,f:+r.f||0};
+  });
+  const s=sumN2(items);
+  return {items:items,k:s.k,p:s.p,c:s.c,f:s.f};
+}
+/* 库存联动：sign=-1 扣减 / +1 恢复（修改=先恢复旧再扣新；撤销/删除=恢复） */
+function stockDelta(items,sign){
+  (items||[]).forEach(it=>{
+    if(!it.key)return;
+    const fr=DB.fridge.find(f=>f.key===it.key);
+    if(fr)fr.stock=Math.max(0,Math.round((fr.stock+sign*(+it.g||0))*10)/10);
+  });
+}
+function intakeAdd(rec){
+  const m=DB.intake[curKey()]=DB.intake[curKey()]||{};
+  m[rec.date]=m[rec.date]||[];
+  m[rec.date].push(rec);
+  stockDelta(rec.items,-1);   // 确认实际摄入才扣库存；生成/换菜/改食谱不扣
+  save();
+}
+function intakeEdit(idx,newRec){
+  const arr=intakeArr(newRec.date);if(!arr||!arr[idx])return;
+  const old=arr[idx];
+  stockDelta(old.items,+1);       // 先恢复旧记录的扣减
+  arr[idx]=newRec;
+  stockDelta(newRec.items,-1);    // 再按新克重扣
+  if(old.imgId&&old.imgId!==newRec.imgId)photoDel(old.imgId);
+  save();
+}
+function intakeDel(idx,date){
+  const arr=intakeArr(date);if(!arr||!arr[idx])return;
+  const r=arr[idx];
+  stockDelta(r.items,+1);         // 撤销：营养与库存同步恢复
+  if(r.imgId)photoDel(r.imgId);
+  arr.splice(idx,1);
+  save();
+}
+/* v1.1 · P1-3：最近吃过的历史记录（不含今天，按时间倒序） */
+function recentIntakeRows(n){
+  const all=(DB.intake||{})[curKey()]||{};
+  const today=dstr(new Date());
+  const arr=[];
+  Object.keys(all).forEach(date=>{(all[date]||[]).forEach(r=>{if(date<today)arr.push(r);});});
+  arr.sort((a,b)=>(b.ts||0)-(a.ts||0));
+  return arr.slice(0,n||4);
+}
+function quickEat(rid){
+  const all=(DB.intake||{})[curKey()]||{};
+  let src=null;
+  Object.keys(all).forEach(date=>{(all[date]||[]).forEach(r=>{if(r.id===rid)src=r;});});
+  if(!src){toast('这条记录不存在了');return;}
+  const today=dstr(new Date());
+  const rec={id:'r'+Date.now()+Math.random().toString(36).slice(2,5),date:today,
+    slot:src.slot||'',name:src.name||'复刻一餐',time:src.time||'',src:'copy',imgId:null,
+    items:JSON.parse(JSON.stringify(src.items||[])),
+    k:src.k||0,p:src.p||0,c:src.c||0,f:src.f||0,ts:Date.now()};
+  intakeAdd(rec);
+  renderDiet();
+  toast('已复刻「'+rec.name+'」到今天：'+rec.k+' kcal · 蛋白 '+rec.p+'g（库存已按克重扣减）');
+}
+/* 计划餐 → 实际记录（原样吃） */
+function eatAsPlanned(){
+  const d=planOf().days[MEAL.di];const m=d.meals[MEAL.mi];
+  if(!m||!m.items||!m.items.length){toast('这餐没有计划内容');return;}
+  const snap=snapRows(m.items);
+  const rec={id:'r'+Date.now(),date:d.date,slot:m.slot||'',name:m.name||SLOT_MEAL[m.slot]||'这一餐',time:m.time||'',src:'plan',imgId:null,
+    items:snap.items,k:snap.k,p:snap.p,c:snap.c,f:snap.f,ts:Date.now()};
+  intakeAdd(rec);
+  closeSheet();renderDiet();
+  toast('已记「按计划吃」：本餐实际 '+rec.k+' kcal · 蛋白 '+rec.p+'g（库存已按克重扣减）');
+}
+function photoListHTML(){
+  const d=planOf().days[view.day];
+  const es=d?intakeArr(d.date):[];
+  if(!es.length)return '<div class="note" style="margin-top:8px">今日还没有实际摄入记录（点下方按钮确认「吃了」或拍照记录）。</div>';
+  return es.map((e,ei)=>`<div class="phRow">
+    ${e.imgId?`<img class="phThumb" data-photoid="${e.imgId}" alt="" style="display:none">`
+      :`<div style="width:52px;height:52px;border-radius:10px;background:${e.src==='plan'?'#e8f4ee':'#eef3fa'};flex:none;display:flex;align-items:center;justify-content:center;font-size:20px">${e.src==='plan'?'✓':(e.src==='copy'?'↺':'🍽')}</div>`}
+    <div class="pInfo"><b>${esc(e.name||'实际')} · ${e.items.length} 样 · ${e.src==='plan'?'按计划吃':(e.src==='photo'?'拍照记录':(e.src==='copy'?'复刻历史':'改完再吃'))}</b>
+      <span>${e.items.map(it=>(it.n||it.key)+' '+(+it.g||0)+'g').join('，')}</span></div>
+    <div class="pK"><b>${e.k||0}<span> kcal</span></b>
+      <div class="pOps"><button class="btn sm line" onclick="openPhotoEdit(${ei})">改</button>
+      <button class="btn sm danger" onclick="intakeRemoveAsk(${ei})">删</button></div></div>
+  </div>`).join('');
+}
+/* 异步缩略图：从 IndexedDB 取 blob 填充 */
+function fillPhotos(){
+  document.querySelectorAll('img.phThumb[data-photoid]').forEach(im=>{
+    if(im.dataset.filled)return;im.dataset.filled='1';
+    photoGet(im.dataset.photoid).then(b=>{
+      if(!b){im.style.display='none';return;}
+      const u=URL.createObjectURL(b);
+      im.src=u;im.style.display='block';
+      if(!im.dataset.big){im.style.width='52px';im.style.height='52px';im.style.borderRadius='10px';
+        im.style.objectFit='cover';im.style.background='#eef3fa';im.style.flex='none';}
+    });
+  });
+}
+function openPhotoAdd(){
+  const from=PH.from||'';
+  PH={editing:null,entryId:null,imgId:null,tmpImg:'',rows:[{key:'',name:'',g:120,k:0,p:0,c:0,f:0}],meal:guessMeal(),slot:'',src:'edit',from:from};
+  showPhotoSheet();
+}
+function openPhotoEdit(ei){
+  const d=planOf().days[view.day];if(!d)return;
+  const r=intakeArr(d.date)[ei];if(!r)return;
+  PH={editing:ei,entryId:r.id,imgId:r.imgId,tmpImg:'',
+    rows:JSON.parse(JSON.stringify(r.items)).map(it=>({key:it.key||'',name:it.n,g:+it.g||0,k:+it.k||0,p:+it.p||0,c:+it.c||0,f:+it.f||0})),
+    meal:r.name,slot:r.slot||'',src:r.src||'edit',from:PH.from||''};
+  showPhotoSheet();
+  if(r.imgId)photoGet(r.imgId).then(b=>{if(!b)return;blobToDataURL(b).then(u=>{
+    if(PH.editing===ei&&u){PH.tmpImg=u;const el=$('phPrev');if(el){el.src=u;el.style.display='block';}}
+  });});
+}
+function photoPick(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=()=>{const f=inp.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{const im=new Image();
+      im.onload=()=>{
+        const sc=Math.min(1,640/Math.max(im.width,im.height));
+        const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
+        cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+        PH.tmpImg=cv.toDataURL('image/jpeg',0.62);
+        const el=$('phPrev');if(el){el.src=PH.tmpImg;el.style.display='block';}
+      };
+      im.src=r.result;};
+    r.readAsDataURL(f);};
+  inp.click();
+}
+function showPhotoSheet(keepRows){
+  const d=planOf().days[view.day];
+  $('sheet').innerHTML=`
+  <h3>${PH.editing===null?'记录这餐实际 ·':'修改实际记录 ·'} ${d?'周'+CN_D[view.day]:''}</h3>
+  <div class="sub2">按实际吃的填（克数可改）：可拍照留档；食材可搜索<strong>手输新建</strong>自定义。保存即计入今日营养并按克重扣冰箱库存。</div>
+  <img id="phPrev" class="photoPrev" src="${PH.tmpImg}" style="display:${PH.tmpImg?'block':'none'}">
+  <div class="phAdd" style="padding:10px;margin-bottom:12px" onclick="photoPick()"><b>${PH.tmpImg?'重新拍照':'📷 拍照留档（可选）'}</b></div>
+  <div class="fld full" style="margin-bottom:10px"><label>餐次</label>
+    <div class="seg" id="ph_meal">${['早餐','加餐','午餐','练前','练后','晚餐'].map(mm=>`<button data-v="${mm}" class="${mm===PH.meal?'on':''}" onclick="segPick('ph_meal','${mm}');PH.meal='${mm}';PH.slot=slotGuess('${mm}')">${mm}</button>`).join('')}</div></div>
+  <div id="phRows">${PH.rows.map((r,i)=>foodRowHTML('ph',i,r)).join('')}</div>
+  <button class="btn ghost wide sm" style="margin:4px 0 10px" onclick="phAddRow()">+ 加一样食材</button>
+  <div class="hr"></div>
+  <div class="note" id="phSum"></div>
+  <button class="btn wide" onclick="photoSave()">保存实际记录</button>
+  <div style="height:50px"></div>`;
+  openSheet();
+  bindFoodRows('ph',()=>PH.rows,phSync);
+  fillPhotos();
+}
+function guessMeal(){const h=new Date().getHours();if(h<10)return '早餐';if(h<12)return '加餐';if(h<15)return '午餐';if(h<17)return '练前';if(h<20)return '练后';return '晚餐';}
+function phAddRow(){PH.rows.push({key:'',name:'',g:120,k:0,p:0,c:0,f:0});showPhotoSheet(true);}
+function phDelRow(i){PH.rows.splice(i,1);if(!PH.rows.length)PH.rows.push({key:'',name:'',g:120,k:0,p:0,c:0,f:0});showPhotoSheet(true);}
+function phSync(){
+  let k=0,pr=0;
+  PH.rows.forEach(r=>{if(r.name&&r.k!==undefined){k+=r.k*r.g/100;pr+=r.p*r.g/100;}});
+  PH.rows.forEach((r,i)=>{const el=document.querySelector('.phK[data-i="'+i+'"]');if(el)el.textContent=(r.name&&r.k)?Math.round(r.k*r.g/100)+'k':'—';});
+  const sum=$('phSum');if(sum)sum.innerHTML=PH.rows.some(r=>r.name)?`本条共 <b>${Math.round(k)} kcal</b> · 蛋白 <b>${Math.round(pr)}g</b>`:'每行：输入食材名（如 鸡胸）→ 点建议 → 填克数';
+}
+function photoSave(){
+  const rows=PH.rows.filter(r=>r&&+r.g>0&&(r.key||r.name));
+  if(!rows.length){toast('至少填一样食材和克数');return;}
+  if(!PH.tmpImg&&!confirm('这次没拍照，仅记数据？（拍照可留档对比）'))return;
+  const d=planOf().days[view.day];if(!d)return;
+  const snap=snapRows(rows);
+  const build=(imgId)=>{
+    const rec={id:PH.entryId||('r'+Date.now()),date:d.date,
+      slot:PH.slot||slotGuess(PH.meal),name:PH.meal||guessMeal(),time:'',
+      src:PH.tmpImg?'photo':PH.src,imgId:imgId||null,
+      items:snap.items,k:snap.k,p:snap.p,c:snap.c,f:snap.f,ts:Date.now()};
+    if(PH.editing===null)intakeAdd(rec);
+    else intakeEdit(PH.editing,rec);
+    closeSheet();renderDiet();
+    toast(PH.editing===null?'已记录实际摄入（库存已扣减）':'已修改（库存按差值校正）');
+    if(PH.from==='meal'&&MEAL.di!==undefined){PH.from='';openSwap(MEAL.mi);}
+  };
+  if(PH.tmpImg){
+    const pid=PH.imgId||('ph'+(PH.entryId||('r'+Date.now())));
+    dataURLToBlob(PH.tmpImg).then(b=>{
+      if(!b){build(PH.imgId||null);return;}          // 转换失败：降级保留旧照片或纯文字记录
+      photoPut(pid,b).then(ok=>build(ok?pid:(PH.imgId||null)));
+    });
+  }else build(PH.imgId||null);                       // 未拍照：沿用已有照片（编辑场景）
+}
+function intakeRemoveAsk(ei){
+  const d=planOf().days[view.day];if(!d)return;
+  const r=intakeArr(d.date)[ei];if(!r)return;
+  if(!confirm('删除这条实际摄入记录？营养统计将重算，冰箱库存同步恢复。'))return;
+  intakeDel(ei,d.date);
+  renderDiet();
+  if(MEAL.di!==undefined&&MEAL.di===view.day&&$('sheet').classList.contains('on'))openSwap(MEAL.mi);
+  toast('已删除，库存已恢复');
+}
+
+/* ---------- 替换引擎 v2：自由编辑整餐（冰箱任意组合） ---------- */
+let MEAL={di:0,mi:0,rows:[]};
+function openSwap(mi){
+  const d=planOf().days[view.day];if(!d||!d.meals||!d.meals[mi]){toast('这餐没有可编辑内容');return;}
+  const m=d.meals[mi];
+  MEAL={di:view.day,mi:mi,rows:JSON.parse(JSON.stringify(m.items))};
+  mealSheet();
+}
+function mealSheet(keepRows){
+  const d=planOf().days[MEAL.di];const m=d.meals[MEAL.mi];
+  const act=intakeSum(d.date);   // 实际摄入（确认/拍照的合计）；计划只是预测
+  const tg=d.target;
+  // 宏量差值符号+颜色：与当日目标对比
+  const diffTag=(label,act,tgt,unit)=>{
+    const df=act-tgt;
+    const ok=Math.abs(df)<=tgt*0.15;
+    const sym=df>1?'▲':(df<-1?'▼':'✓');
+    const col=df>1?(df>tgt*0.3?'#e5484d':'#f08c2e'):(df<-1?'#f08c2e':'#16a374');
+    return `<span style="font-size:12px;margin-left:6px;color:${col};font-weight:600">${label} ${df>0?'+':''}${Math.round(df)}${unit} ${sym}</span>`;
+  };
+  $('sheet').innerHTML=`<h3>自由编辑 · ${esc(m.dish||'这一餐')}</h3>
+    <div class="sub2">上=计划食谱（可搜索手输、新建自定义、加减改），下=这餐实际吃了什么。计划只做预测，「吃了」才计入营养与扣库存。</div>
+    <div class="fgrid" style="margin-bottom:10px">
+      <div class="fld"><label>餐次</label><input id="mealTime" type="time" value="${m.time||'12:00'}" style="font-size:16px"></div>
+      <div class="fld"><label>餐名</label><input id="mealName" value="${esc(m.name||'')}" placeholder="${esc(SLOT_MEAL[m.slot]||'加餐')}"></div>
+    </div>
+    <div id="mealRows"></div>
+    <button class="btn ghost wide sm" style="margin:4px 0 10px" onclick="mealAddRow()">+ 加一样食材</button>
+    <div class="hr"></div>
+    <div class="note" id="mealSum"></div>
+    <button class="btn wide" style="margin-top:10px" onclick="mealSave()">保存这一餐的计划</button>
+    <div class="hr"></div>
+    <div class="ptitle" style="margin-top:4px">这餐实际吃了什么 <span class="muted" style="font-size:11px;font-weight:400">（今日实际 ${act.n} 条 · ${act.k} kcal · 蛋白 ${act.p}g；确认才计入营养并扣库存）</span></div>
+    <div id="mealPhotos">${photoListHTML()}</div>
+    <button class="btn wide sm" style="margin:4px 0" onclick="eatAsPlanned()">✓ 按计划吃（照食谱原样记录）</button>
+    <button class="btn ghost wide sm" onclick="openPhotoAddFromMeal()">✎📷 改克数再吃 / 拍照记录</button>
+    <div style="height:50px"></div>`;
+  openSheet();
+  mealRenderRows();
+  fillPhotos();
+}
+const SLOT_MEAL={breakfast:'早餐',lunch:'午餐',pre:'练前',post:'练后',dinner:'晚餐',snack:'加餐',snack2:'加餐'};
+function openPhotoAddFromMeal(){
+  const d=planOf().days[MEAL.di];const m=d.meals[MEAL.mi];
+  const slot=(m&&m.slot)||'';
+  /* 预填计划食谱：改克数即"改完再吃"；不想要某样可直接删行（E03 实际克重与计划解耦） */
+  PH={editing:null,entryId:null,imgId:null,tmpImg:'',
+    rows:(m&&m.items&&m.items.length)?m.items.map(it=>({key:it.key,name:FO(it.key)?FO(it.key).n:'',g:+it.g||0})):[{key:'',name:'',g:120,k:0,p:0,c:0,f:0}],
+    meal:(m&&(m.name||SLOT_MEAL[slot]))||guessMeal(),slot:slot,src:'edit',from:'meal'};
+  showPhotoSheet();
+}
+function mealRenderRows(){
+  $('mealRows').innerHTML=MEAL.rows.map((r,i)=>{
+    const nr=Object.assign({name:''},r.key?{name:FO(r.key).n}:{});
+    return foodRowHTML('ml',i,Object.assign({},r,nr));
+  }).join('');
+  bindFoodRows('ml',()=>MEAL.rows,mealSync);
+  mealSync();
+}
+function mealAddRow(){MEAL.rows.push({key:'',g:120});mealSheet(true);}
+function mealDelRow(i){MEAL.rows.splice(i,1);if(!MEAL.rows.length)MEAL.rows.push({key:'',g:120});mealSheet(true);}
+function mealSync(){
+  const rows=MEAL.rows.filter(r=>r.key&&r.g>0);
+  const items=rows.map(r=>({key:r.key,g:r.g}));
+  const tot=items.length?sumN(items):{k:0,p:0,c:0,f:0};
+  document.querySelectorAll('.mlK').forEach(el=>{const i=+el.dataset.i;const r=MEAL.rows[i];
+    if(r&&r.key&&r.g>0){const f=FO(r.key);el.textContent=Math.round(f.k*r.g/100)+'k';}else el.textContent='—';});
+  const d=planOf().days[MEAL.di];const m=d.meals[MEAL.mi];
+  const dk=tot.k-m.tot.k;
+  const projK=d.actual.k-m.tot.k+tot.k;      // 全天预测
+  const projP=d.actual.p-m.tot.p+tot.p;
+  const projC=d.actual.c-m.tot.c+tot.c;
+  const projF=d.actual.f-m.tot.f+tot.f;
+  const t=d.target;
+  // 差值标签（颜色+符号）
+  const tag=(label,act,tgt,unit)=>{
+    const df=act-tgt;
+    const sym=df>1?'▲':(df<-1?'▼':'✓');
+    const col=Math.abs(df)<=tgt*0.12?'var(--ok)':(Math.abs(df)>tgt*0.3?'var(--bad)':'var(--warn)');
+    return `<span style="color:${col};font-weight:600;margin-left:8px">${label} ${df>0?'+':''}${Math.round(df)}${unit} ${sym}</span>`;
+  };
+  const gapK=t.kcal-projK;
+  const gapCol=Math.abs(gapK)<=150?'var(--ok)':(gapK<-300?'var(--bad)':'var(--warn)');
+  const symK=gapK>=0?'盈余':'缺口';
+  const sum=$('mealSum');if(sum)sum.innerHTML=
+    `本餐计划 <b>${tot.k} kcal</b> · 蛋白${tot.p}g · 碳水${tot.c}g · 脂肪${tot.f}g（变化 ${dk>=0?'+':''}${dk}）<br>`+
+    `保存后全天计划排布 <b>${projK}</b>/${t.kcal} kcal · <span style="color:${gapCol};font-weight:700">${symK} ${Math.abs(gapK)}kcal</span>`+
+    tag('蛋白',projP,t.p,'g')+tag('碳水',projC,t.c,'g')+tag('脂肪',projF,t.f,'g')+
+    (Math.abs(gapK)>300?'<br><span style="color:var(--bad)">⚠ 偏离目标过大，建议调整克数或换食材</span>':'');
+}
+function mealSave(){
+  const items=MEAL.rows.filter(r=>r.key&&r.g>0).map(r=>({key:r.key,g:r.g}));
+  if(!items.length){toast('至少选一样食材并填克数（想清空这餐请用「本日换一批」）');return;}
+  const d=planOf().days[MEAL.di];const m=d.meals[MEAL.mi];
+  // 时间必填校验：空/非法回默认
+  const tv=($('mealTime')?$('mealTime').value:'').trim();
+  if(!tv||!/^\d{1,2}:\d{2}$/.test(tv)){toast('用餐时间必填（如 12:30），已用默认');}
+  else m.time=tv;
+  const nm=($('mealName')?$('mealName').value:'').trim();
+  if(nm)m.name=nm;
+  // 记录调整前
+  const before={k:d.actual.k,p:d.actual.p,c:d.actual.c,f:d.actual.f,gap:d.gap};
+  m.items=items;m.tot=sumN(items);m.missing=[];
+  const pr=items.find(it=>FO(it.key).cat==='protein'&&it.key!=='oliveoil');
+  const cr=items.find(it=>FO(it.key).cat==='carb');
+  const vg=items.find(it=>FO(it.key).cat==='veg');
+  const ft=items.find(it=>FO(it.key).cat==='fat');
+  m.dish=[pr?FO(pr.key).n:'',cr?FO(cr.key).n:'',vg?FO(vg.key).n:'',ft?FO(ft.key).n:''].filter(x=>x).join(' + ')||'自由搭配';
+  m.edited=true;
   recalcDay(d);
   save();closeSheet();renderDiet();buzz(15);
-  toast('已替换 · 全天缺口 '+(d.gap>=0?'+':'')+d.gap+' kcal');
+  // 调整告知：与当日目标的偏差（颜色语义化文案）
+  const t=d.target;
+  const after={k:d.actual.k,p:d.actual.p,c:d.actual.c,f:d.actual.f,gap:d.gap};
+  const lines=[];
+  const push=(nm2,a,b,unit)=>{
+    const df=a-b;
+    if(Math.abs(df)>=Math.max(1,b*0.12))lines.push(nm2+(df>0?' 增加':'减少')+Math.abs(Math.round(df))+unit);
+  };
+  push('热量',after.k,before.k,'kcal');
+  const tgtLine=[];
+  const dv=(a,b,n,u)=>{const df=a-b;if(Math.abs(df)>b*0.12)tgtLine.push(n+(df>0?'高于':'低于')+'目标'+Math.abs(Math.round(df))+u);};
+  dv(after.p,t.p,'蛋白','g');dv(after.c,t.c,'碳水','g');dv(after.f,t.f,'脂肪','g');
+  const gapTxt=after.gap>=0?'盈余 ':'缺口 ';
+  let msg='本餐计划已保存。全天计划排布热量 '+(t.kcal-after.k>=0?'缺口 ':'超出 ')+Math.abs(t.kcal-after.k)+'kcal（实际摄入以「吃了」确认为准）';
+  if(tgtLine.length)msg+='；'+tgtLine.join('、');
+  if(lines.length)msg+='（本次调整：'+lines.join('、')+'）';
+  ensureMsg({key:'mealadj-'+curKey()+'-'+d.date+'-'+m.slot+'-'+Date.now()%100000,type:'adjust',
+    title:'食谱已调整 · 周'+CN_D[MEAL.di]+' '+(m.time||'')+' '+m.name,
+    body:msg+'。'+(Math.abs(t.kcal-after.k)>200?'偏离目标超 200kcal，建议同步调整加餐或碳水量。':'与目标偏差在合理范围。'),
+    ts:Date.now(),read:false});
+  save();updateBadge();
+  toast(msg.length>60?msg.slice(0,57)+'…':msg);
+}
+
+/* ---------- 食物库管理（内置可改 + 自定义新增） ---------- */
+const CATN={protein:'蛋白',carb:'碳水',veg:'蔬菜',fat:'脂肪'};
+function openFoodLib(){
+  const custKeys=Object.keys(DB.foodCustom||{});
+  const groups={protein:[],carb:[],veg:[],fat:[]};
+  custKeys.forEach(k=>{const f=DB.foodCustom[k];if(f&&f.cat&&groups[f.cat])groups[f.cat].push(k);});
+  const inFridge=k=>DB.fridge.some(f=>f.key===k);
+  const custRow=k=>{const f=DB.foodCustom[k];const stock=inFridge(k)?(Math.round(DB.fridge.find(x=>x.key===k).stock)+'g 在冰箱'):'未入冰箱';
+    return `<div class="li">
+      <div class="n" style="cursor:pointer" onclick="foodEditOpen('${k}')"><b>${f.n}</b>
+      <span>每100g：${f.k}kcal · 蛋${f.p} 碳${f.c} 脂${f.f} · ${stock}</span></div>
+      ${inFridge(k)
+        ?`<button class="btn sm line" onclick="alert('当前库存 '+(DB.fridge.find(x=>x.key===k).stock)+'g，可在「饮食→冰箱」增减')">冰箱</button>`
+        :`<button class="btn sm ghost" onclick="custToFridge('${k}')">入冰箱</button>`}
+      <button class="btn sm line" onclick="foodEditOpen('${k}')">改值</button>
+      <button class="btn sm danger" onclick="if(confirm('删除「'+DB.foodCustom['${k}'].n+'」？食谱将不再使用它')){delete DB.foodCustom['${k}'];DB.fridge=DB.fridge.filter(f=>f.key!=='${k}');save();openFoodLib();}">删</button>
+    </div>`;};
+  const libKeys=Object.keys(FOODS);
+  const lgroups={protein:[],carb:[],veg:[],fat:[]};
+  libKeys.forEach(k=>{const f=FO(k);if(f&&f.cat&&lgroups[f.cat])lgroups[f.cat].push(k);});
+  const libRow=k=>{const f=FO(k);
+    return `<div class="li" style="cursor:pointer" onclick="foodEditOpen('${k}')">
+      <div class="n"><b>${f.n}${DB.foodEdit[k]?' <span style="color:var(--warn);font-size:10px">已改</span>':''}</b>
+      <span>每100g：${f.k}kcal · 蛋${f.p} 碳${f.c} 脂${f.f}</span></div><div class="k">›</div></div>`;};
+  $('sheet').innerHTML=`<h3>食材数据管理</h3>
+    <div class="sub2">自定义库独立管理（可入冰箱参与食谱）；内置库仅改数值。两者即为食谱与拍照记录的全部数据源。</div>
+    <div class="ptitle">自定义食材（${custKeys.length}）· 按营养维度</div>
+    ${custKeys.length?Object.keys(CATN).filter(c=>groups[c].length).map(c=>`
+      <div class="note" style="margin:8px 0 2px;font-weight:600;color:#6a4db0">${CATN[c]}（${groups[c].length}）</div>
+      ${groups[c].map(custRow).join('')}`).join(''):'<div class="note" style="margin:6px 0">还没有自定义食材——在拍照记录或编辑餐里输入名字即可随手新建，也可以 <span class="more" style="color:var(--pri);cursor:pointer" onclick="quickNewFromLib()">手动新建</span>。</div>'}
+    <div class="hr"></div>
+    <button class="btn ghost wide" onclick="quickNewFromLib()">+ 新增自定义食材</button>
+    <div class="hr"></div>
+    <div class="ptitle">内置食材（${libKeys.length} · 点开改数值）</div>
+    ${Object.keys(CATN).map(c=>`<div class="note" style="margin:8px 0 2px;font-weight:600;color:#4a5d75">${CATN[c]}（${lgroups[c].length}）</div>${lgroups[c].map(libRow).join('')}`).join('')}
+    <div style="height:66px"></div>`;
+  openSheet();
+}
+function quickNewFromLib(){window.__pending={cls:'lib',i:0,name:''};
+  $('sheet').innerHTML=`<h3>新增自定义食材</h3>
+    <div class="fld full" style="margin-bottom:8px"><label>食材名</label><input id="qn2_name" placeholder="例如：山姆即食鸡胸"></div>
+    <button class="btn wide" onclick="window.__pending.name=document.getElementById('qn2_name').value.trim()||'新食材';quickNewFood(window.__pending.name)">下一步：填营养值</button>
+    <div style="height:50px"></div>`;}
+function custToFridge(k){
+  DB.fridge.push({key:k,stock:500,expire:''});save();openFoodLib();
+  toast('「'+DB.foodCustom[k].n+'」已入冰箱（500g），可在「饮食→冰箱」调数量');
+}
+function foodEditOpen(k){
+  const f=FO(k);const cust=DB.foodCustom[k];
+  $('sheet').innerHTML=`<h3>编辑 · ${f.n}</h3>
+    <div class="sub2">每 100g 的营养值（可按你买的实际品牌改）</div>
+    <div class="fgrid">
+      <div class="fld"><label>热量 kcal/100g</label><input id="fe_k" type="number" value="${f.k}"></div>
+      <div class="fld"><label>蛋白 g</label><input id="fe_p" type="number" step="0.1" value="${f.p}"></div>
+      <div class="fld"><label>碳水 g</label><input id="fe_c" type="number" step="0.1" value="${f.c}"></div>
+      <div class="fld"><label>脂肪 g</label><input id="fe_f" type="number" step="0.1" value="${f.f}"></div>
+    </div>
+    <button class="btn wide" style="margin-top:12px" onclick="foodEditSave('${k}')">保存</button>
+    ${cust?`<button class="btn danger wide" style="margin-top:8px" onclick="foodDelCustom('${k}')">删除该自定义食物</button>`:''}
+    <div style="height:60px"></div>`;
+  openSheet();
+}
+function foodEditSave(k){
+  const val={k:parseFloat($('fe_k').value)||0,p:parseFloat($('fe_p').value)||0,c:parseFloat($('fe_c').value)||0,f:parseFloat($('fe_f').value)||0};
+  if(DB.foodCustom[k]){const cu=DB.foodCustom[k];DB.foodCustom[k]=Object.assign({},cu,val);}
+  else{if(FOODS[k]){DB.foodEdit[k]=val;}else{DB.foodCustom[k]=Object.assign({n:FO(k).n,cat:FO(k).cat},val);}}
+  save();closeSheet();
+  const plan=planOf();if(plan){const tid=todayIdx();plan.days.forEach((d,i)=>{if(i>(tid===null?-1:tid))genDayMeals(person(),plan,i);});save();}
+  toast('已保存，食谱随即重算');
+}
+function foodDelCustom(k){
+  if(!confirm('删除自定义食物「'+FO(k).n+'」？'))return;
+  delete DB.foodCustom[k];
+  DB.fridge=DB.fridge.filter(f=>f.key!==k);
+  save();closeSheet();openFoodLib();toast('已删除');
+}
+function foodAddOpen(){
+  $('sheet').innerHTML=`<h3>新增自定义食物</h3>
+    <div class="sub2">加好后会进入冰箱添加选项与拍照记录的选单。</div>
+    <div class="fgrid">
+      <div class="fld full"><label>食物名</label><input id="fa_name" placeholder="例如：即食鸡胸 100g 装"></div>
+      <div class="fld full"><label>类别</label><div class="seg" id="fa_cat">
+        <button data-v="protein" class="on" onclick="segPick('fa_cat','protein')">蛋白</button>
+        <button data-v="carb" onclick="segPick('fa_cat','carb')">碳水</button>
+        <button data-v="veg" onclick="segPick('fa_cat','veg')">蔬菜</button>
+        <button data-v="fat" onclick="segPick('fa_cat','fat')">脂肪</button></div></div>
+      <div class="fld"><label>热量 kcal/100g</label><input id="fa_k" type="number" placeholder="120"></div>
+      <div class="fld"><label>蛋白 g</label><input id="fa_p" type="number" step="0.1" placeholder="20"></div>
+      <div class="fld"><label>碳水 g</label><input id="fa_c" type="number" step="0.1" placeholder="2"></div>
+      <div class="fld"><label>脂肪 g</label><input id="fa_f" type="number" step="0.1" placeholder="3"></div>
+    </div>
+    <button class="btn wide" style="margin-top:12px" onclick="foodAddSave()">保存并加入冰箱</button>
+    <div style="height:60px"></div>`;
+  openSheet();
+}
+function foodAddSave(){
+  const nm=$('fa_name').value.trim();
+  if(!nm){toast('先填食物名');return;}
+  const cat=$('fa_cat').querySelector('.on').dataset.v;
+  const k='u'+Date.now();
+  DB.foodCustom[k]={n:nm,cat:cat,k:parseFloat($('fa_k').value)||0,p:parseFloat($('fa_p').value)||0,c:parseFloat($('fa_c').value)||0,f:parseFloat($('fa_f').value)||0};
+  DB.fridge.push({key:k,stock:500,expire:''});
+  save();closeSheet();go('diet');toast('已添加并放入冰箱（500g）');
 }
 
 /* ---------- 冰箱管理 & 采购 ---------- */
 function openFridge(){
-  const rows=DB.fridge.map((f,i)=>{const F=FOODS[f.key];if(!F)return '';
+  const rows=DB.fridge.map((f,i)=>{const F=FO(f.key);if(!F)return '';
     return `<div class="li"><div class="n"><b>${F.n}</b><span>${F.cat==='protein'?'蛋白':F.cat==='carb'?'碳水':F.cat==='veg'?'蔬菜':'脂肪'} · ${f.expire?('临期 '+f.expire.slice(5)):'库存'}</span></div>
-    <div class="stepper"><button onclick="adjStock(${i},-100)">−</button><b>${f.stock}g</b><button onclick="adjStock(${i},100)">+</button></div>
+    <div class="stepper"><button onclick="adjStock(${i},-100)">−</button><b>${Math.round(f.stock)}g</b><button onclick="adjStock(${i},100)">+</button></div>
     <button class="btn sm line" onclick="delFridge(${i})">删</button></div>`;}).join('');
-  const opts=Object.keys(FOODS).filter(k=>!DB.fridge.some(f=>f.key===k)).map(k=>`<option value="${k}">${FOODS[k].n}</option>`).join('');
-  $('sheet').innerHTML=`<h3>冰箱库存</h3><div class="sub2">录入现有食材和量；周食谱将优先消耗这里（临期优先）。</div>
+  const opts=ALLKEYS().filter(k=>!DB.fridge.some(f=>f.key===k)).map(k=>`<option value="${k}">${FO(k).n}</option>`).join('');
+  $('sheet').innerHTML=`<h3>冰箱库存 <span class="muted" style="font-size:11px;font-weight:400">与食材数据管理打通</span></h3>
+    <div class="sub2">录入现有食材和量；周食谱优先消耗这里（临期优先）。库里没有的？直接在下面搜名字新建。</div>
     ${rows||'<div class="note">暂无食材</div>'}
     <div class="hr"></div>
+    <div class="fld full" style="margin-bottom:8px"><label>搜索添加（冰箱已有的不重复列出）</label>
+      <input id="frSearch" placeholder="输入食材名，如：牛肉丸" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;background:#fbfdff">
+      <div id="frSug" style="margin-top:6px"></div></div>
+    <div class="note" style="margin:4px 0 8px">— 或从数据库选 —</div>
     <div class="fgrid"><div class="fld full"><label>添加食材</label><select id="addKey">${opts}</select></div>
     <div class="fld"><label>数量 g</label><input id="addStock" type="number" value="500" inputmode="numeric"></div>
     <div class="fld"><label>临期日（选填）</label><input id="addExp" type="date"></div>
-    <div class="fld full"><button class="btn wide sm" onclick="addFridge()">加入冰箱</button></div></div>`;
+    <div class="fld full"><button class="btn wide sm" onclick="addFridge()">加入冰箱</button></div></div>
+    <div style="height:60px"></div>`;
   openSheet();
+  const inp=$('frSearch');
+  inp.oninput=()=>{
+    const q=inp.value.trim();const box=$('frSug');
+    if(!q){box.innerHTML='';return;}
+    const inF=DB.fridge.some(f=>f.key&&FO(f.key)&&FO(f.key).n===q)||(DB.fridge.some(f=>f.key===q));
+    const ms=matchFoods(q);
+    let html=ms.map(m=>`<span class="sugI" data-k="${m.k}" style="display:inline-block;font-size:12px;background:#eef4ff;border:1px solid #cfe2ff;border-radius:14px;padding:6px 10px;margin:2px;cursor:pointer">${esc(m.f.n)} <i style="font-style:normal;color:#7c8899">${m.f.k}kcal/100g${DB.fridge.some(f=>f.key===m.k)?' ·已在冰箱':''}</i></span>`).join('');
+    if(!inF&&!ms.some(m=>m.f.n===q)){
+      html+=`<span class="sugNew" style="display:inline-block;font-size:12px;background:#f3ecff;border:1px solid #d8c6f5;border-radius:14px;padding:6px 10px;margin:2px;cursor:pointer;color:#6a4db0">＋ 新建「${esc(q)}」自动识别营养并入冰箱</span>`;
+    }
+    box.innerHTML=html;
+    box.querySelectorAll('.sugI').forEach(el=>el.onclick=()=>{
+      $('addKey').value=el.dataset.k;$('frSearch').value='';box.innerHTML='';
+      addFridge();
+    });
+    box.querySelectorAll('.sugNew').forEach(el=>el.onclick=()=>{
+      window.__pending={cls:'fridge',i:0,name:q};
+      quickNewFood(q);
+    });
+  };
 }
 function adjStock(i,dg){DB.fridge[i].stock=Math.max(0,DB.fridge[i].stock+dg);save();openFridge();}
 function delFridge(i){if(confirm('从冰箱移除该项？（不影响已生成食谱）')){DB.fridge.splice(i,1);save();openFridge();}}
 function addFridge(){
   const k=$('addKey').value,g=parseInt($('addStock').value)||500,e=$('addExp').value;
-  DB.fridge.push({key:k,stock:g,expire:e||''});save();openFridge();toast('已加入 '+FOODS[k].n);
+  DB.fridge.push({key:k,stock:g,expire:e||''});save();openFridge();toast('已加入 '+FO(k).n);
 }
 function openShopping(){
   const plan=planOf();const need={};
@@ -838,7 +1910,7 @@ function openShopping(){
     const have=(DB.fridge.find(f=>f.key===k)||{}).stock||0;
     const short=need[k]-have;
     if(short<=0)return '';
-    return `<div class="li"><div class="n"><b>${FOODS[k].n}</b><span>周需 ${need[k]}g · 库存 ${have}g</span></div><div class="k" style="color:var(--warn)">购 ${Math.ceil(short/100)*100}g</div></div>`;
+    return `<div class="li"><div class="n"><b>${FO(k).n}</b><span>周需 ${Math.round(need[k])}g · 库存 ${Math.round(have)}g</span></div><div class="k" style="color:var(--warn)">购 ${Math.ceil(short/100)*100}g</div></div>`;
   }).join('');
   $('sheet').innerHTML=`<h3>本周采购清单</h3><div class="sub2">按整周食谱扣掉冰箱现有库存后的缺口：</div>
     ${rows||'<div class="note" style="color:var(--ok)">库存充足，无需采购。</div>'}
@@ -849,24 +1921,190 @@ function openShopping(){
 /* ---------- 打卡 & 复盘 ---------- */
 function openWeight(){
   const t=dstr(new Date());
-  $('sheet').innerHTML=`<h3>记录体重 · ${pName()}</h3><div class="sub2">晨起空腹口径，秤放硬地面。</div>
-    <div class="fgrid"><div class="fld full"><label>今日体重 kg</label><input id="wIn" type="number" step="0.1" value="${person().weight}" inputmode="decimal"></div>
+  const ck=(DB.checkins[curKey()]||{})[t];
+  const ser=weightSeries(60);
+  const def=ck&&ck.w?ck.w:(ser.length?ser[ser.length-1].w:person().weight);
+  $('sheet').innerHTML=`<h3>记录体重 · ${pName()}</h3><div class="sub2">晨起空腹口径，秤放硬地面；看 7 日均值，别被单日水分吓到。</div>
+    <div class="fgrid"><div class="fld full"><label>今日体重 kg</label><input id="wIn" type="number" step="0.1" value="${def}" inputmode="decimal"></div>
     <div class="fld full"><button class="btn wide" onclick="saveWeight()">保存</button></div></div>`;
   openSheet();
 }
 function saveWeight(){
   const w=parseFloat($('wIn').value);if(!w||w<25||w>250){toast('体重数字不太对，再看看');return;}
-  DB.checkins[DB.cur][dstr(new Date())]={w:w};
-  person().weight=w;save();closeSheet();renderTop();go('today');toast('已记录 '+w+'kg');
+  const mid=curKey();
+  DB.checkins[mid]=DB.checkins[mid]||{};
+  DB.checkins[mid][dstr(new Date())]=Object.assign({},DB.checkins[mid][dstr(new Date())]||{},{w:w});
+  person().weight=w;save();closeSheet();renderTop();go(view.tab==='body'?'body':'today');toast('已记录 '+w+'kg');
 }
+/* ---------- 身体围度 & 体重趋势（v1.1 · P0-6） ---------- */
+const MEAS_KEY=[['waist','腰围','cm'],['hip','臀围','cm'],['chest','胸围','cm'],['thigh','大腿','cm'],['arm','手臂','cm'],['calf','小腿','cm'],['bf','体脂率','%']];
+function measuresOf(mid){return (DB.measures||{})[mid||curKey()]||{};}
+function lastMeasure(mid){
+  const m=measuresOf(mid);const ds=Object.keys(m).sort();
+  return ds.length?{date:ds[ds.length-1],v:m[ds[ds.length-1]]}:null;
+}
+function prevMeasure(mid){
+  const m=measuresOf(mid);const t=dstr(new Date());
+  const ds=Object.keys(m).filter(d=>d!==t).sort();
+  return ds.length?{date:ds[ds.length-1],v:m[ds[ds.length-1]]}:null;
+}
+/* 最近 N 天体重序列（按日期升序，仅含有记录的天） */
+function weightSeries(days){
+  const ck=DB.checkins[curKey()]||{};const arr=[];const now=new Date();
+  for(let i=days-1;i>=0;i--){
+    const k=dstr(new Date(now.getTime()-i*86400000));
+    if(ck[k]&&ck[k].w)arr.push({date:k,w:+ck[k].w});
+  }
+  return arr;
+}
+/* 7 日均值对比：最近 7 天均值 vs 前 7 天均值（都按有记录的天平均，避免缺勤拉偏） */
+function weightTrend(){
+  const s=weightSeries(14);const now=new Date();
+  const c7=dstr(new Date(now.getTime()-6*86400000));
+  const c14=dstr(new Date(now.getTime()-13*86400000));
+  const avg=a=>a.length?+(a.reduce((x,y)=>x+y.w,0)/a.length).toFixed(2):null;
+  const recent=s.filter(x=>x.date>=c7), prev=s.filter(x=>x.date>=c14&&x.date<c7);
+  const a=avg(recent), b=avg(prev);
+  return {recent:a,prev:b,diff:(a!=null&&b!=null)?+(a-b).toFixed(2):null,n7:recent.length,series:s};
+}
+function openMeasure(){
+  const t=dstr(new Date());
+  const lm=prevMeasure();
+  const cur=measuresOf()[t]||{};
+  const prev=lm?lm.v:null;
+  const ds=Object.keys(measuresOf()).sort().slice(-4).reverse();
+  const rows=ds.map(dd=>{
+    const v=measuresOf()[dd];
+    return `<div class="li"><div class="n"><b>${dd.slice(5).replace('-','/')}${dd===t?' · 今天':''}</b><span>${MEAS_KEY.filter(([k])=>v[k]).map(([k,n])=>n+' '+v[k]).join(' · ')||'—'}</span></div></div>`;
+  }).join('');
+  $('sheet').innerHTML=`<h3>围度记录 · ${pName()}</h3>
+    <div class="sub2">晨起空腹、自然站立、皮尺贴皮不勒紧；量哪里填哪里，空着不影响。${lm?'上次 '+lm.date.slice(5).replace('-','/')+' 的数值已作占位提示。':''}</div>
+    <div class="fgrid">${MEAS_KEY.map(([k,n,u])=>{
+      const pv=prev&&prev[k]?prev[k]:null;
+      return `<div class="fld"><label>${n} ${u}${pv?'（上次 '+pv+'）':''}</label><input id="ms_${k}" type="number" step="0.1" inputmode="decimal" value="${cur[k]!=null?cur[k]:''}" placeholder="${pv||''}"></div>`;
+    }).join('')}</div>
+    <button class="btn wide" style="margin-top:12px" onclick="saveMeasure()">保存今日围度</button>
+    ${rows?`<div class="hr"></div><div class="muted" style="margin-bottom:2px">最近记录</div>${rows}`:''}`;
+  openSheet();
+}
+function saveMeasure(){
+  const t=dstr(new Date());const rec={};
+  MEAS_KEY.forEach(([k])=>{const v=parseFloat($('ms_'+k).value);if(v>0&&v<250)rec[k]=+v.toFixed(1);});
+  if(!Object.keys(rec).length){toast('至少填一项再保存');return;}
+  DB.measures=DB.measures||{};const mid=curKey();
+  DB.measures[mid]=DB.measures[mid]||{};
+  DB.measures[mid][t]=Object.assign({},DB.measures[mid][t]||{},rec);   /* 只改提交的部位，其余保留 */
+  save();closeSheet();go(view.tab);
+  toast('围度已记录（'+Object.keys(rec).length+' 项）');
+}
+/* ---------- 身材照片时间轴与同角度对比（v1.1 · P1-5） ---------- */
+const SPHOTO_VIEW=[['front','正面'],['side','侧面'],['back','背面'],['other','其他']];
+let SPV='front';
+function sphotosOf(mid){return (DB.sphotos||{})[mid||curKey()]||[];}
+function spName(v){const f=SPHOTO_VIEW.find(x=>x[0]===v);return f?f[1]:v;}
+function openBodyPhoto(){
+  const list=sphotosOf().filter(x=>x.view===SPV).sort((a,b)=>a.date<b.date?1:-1);
+  $('sheet').innerHTML=`<h3>身材照片 · ${pName()}</h3>
+    <div class="sub2">同角度、同光线、同距离才有可比性：减脂期每 2 周、增肌期每 4 周拍一次。照片存本机 IndexedDB，不上传任何服务器。</div>
+    <div class="seg" id="sp_view">${SPHOTO_VIEW.map(([v,n])=>`<button data-v="${v}" class="${v===SPV?'on':''}" onclick="SPV='${v}';openBodyPhoto()">${n}</button>`).join('')}</div>
+    <button class="btn wide" style="margin-top:12px" onclick="spPhotoPick()">📷 添加今日${spName(SPV)}照</button>
+    ${list.length?`<div class="hr"></div>
+      <div class="row" style="justify-content:space-between"><b style="font-size:13px">时间轴（${list.length} 张）</b>
+      ${list.length>=2?`<span class="more" style="color:var(--pri);cursor:pointer" onclick="openCompare()">最早 vs 最近 对比 ›</span>`:''}</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">
+        ${list.map(x=>`<div style="position:relative" onclick="spView('${x.id}')">
+          <img class="phThumb" data-big="1" data-photoid="${x.imgId}" style="width:100%;height:112px;object-fit:cover;border-radius:10px;background:#eef3fa" alt="">
+          <div style="position:absolute;left:5px;bottom:5px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;padding:1px 6px;border-radius:6px">${x.date.slice(5).replace('-','/')}</div>
+          <div style="position:absolute;right:5px;top:5px;background:rgba(0,0,0,.5);color:#fff;font-size:12px;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%" onclick="event.stopPropagation();spDel('${x.id}')">×</div>
+        </div>`).join('')}
+      </div>`:'<div class="note" style="margin-top:10px">还没有这个角度的照片。拍全身、站直、光从正前方来，效果最好。</div>'}
+    <div style="height:50px"></div>`;
+  openSheet();
+  fillPhotos();
+}
+function spPhotoPick(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=()=>{
+    const f=inp.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{const im=new Image();
+      im.onload=()=>{
+        const sc=Math.min(1,720/Math.max(im.width,im.height));
+        const cv=document.createElement('canvas');cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);
+        cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+        const url=cv.toDataURL('image/jpeg',0.7);
+        dataURLToBlob(url).then(b=>{
+          if(!b){toast('照片处理失败');return;}
+          const id='sp'+Date.now();
+          photoPut(id,b).then(ok=>{
+            if(!ok)return;
+            DB.sphotos=DB.sphotos||{};const mid=curKey();
+            DB.sphotos[mid]=DB.sphotos[mid]||[];
+            const today=dstr(new Date());
+            const exist=DB.sphotos[mid].find(x=>x.date===today&&x.view===SPV);
+            if(exist){if(exist.imgId)photoDel(exist.imgId);exist.imgId=id;exist.ts=Date.now();}
+            else DB.sphotos[mid].push({id:'s'+Date.now(),date:today,view:SPV,imgId:id,ts:Date.now()});
+            save();if(view.tab==='body')renderBody();else openBodyPhoto();
+            toast('已保存今天的'+spName(SPV)+'照');
+          });
+        });
+      };
+      im.src=r.result;};
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+function spDel(id){
+  const mid=curKey();const arr=(DB.sphotos||{})[mid]||[];
+  const i=arr.findIndex(x=>x.id===id);
+  if(i<0)return;
+  if(!confirm('删除这张身材照？（不可恢复）'))return;
+  if(arr[i].imgId)photoDel(arr[i].imgId);
+  arr.splice(i,1);save();spBack();
+}
+function spView(id){
+  const x=sphotosOf().find(v=>v.id===id);
+  if(!x){toast('照片不存在');return;}
+  photoGet(x.imgId).then(b=>{
+    if(!b){toast('照片读取失败');return;}
+    const u=URL.createObjectURL(b);
+    $('sheet').innerHTML=`<h3>${x.date} · ${spName(x.view)}</h3>
+      <img src="${u}" style="width:100%;border-radius:12px">
+      <button class="btn wide" style="margin-top:12px" onclick="spBack()">返回时间轴</button>`;
+    openSheet();
+  });
+}
+function openCompare(){
+  const list=sphotosOf().filter(x=>x.view===SPV).sort((a,b)=>a.date<b.date?-1:1);
+  if(list.length<2){toast('至少两张同角度照片才能对比');return;}
+  const a=list[0],b=list[list.length-1];
+  Promise.all([photoGet(a.imgId),photoGet(b.imgId)]).then(([ba,bb])=>{
+    const ua=ba?URL.createObjectURL(ba):'';const ub=bb?URL.createObjectURL(bb):'';
+    const dt=dBetween(a.date,b.date);
+    $('sheet').innerHTML=`<h3>对比 · ${spName(SPV)}</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><img src="${ua}" style="width:100%;border-radius:10px;background:#eef3fa"><div style="text-align:center;font-size:12px;color:var(--sub);margin-top:4px">${a.date}</div></div>
+        <div><img src="${ub}" style="width:100%;border-radius:10px;background:#eef3fa"><div style="text-align:center;font-size:12px;color:var(--sub);margin-top:4px">${b.date}</div></div>
+      </div>
+      <div class="note" style="margin-top:10px">左：最早一张；右：最近一张，间隔 ${dt} 天。光线不同时以腰腹轮廓和肩宽为主参考。</div>
+      <button class="btn wide" style="margin-top:12px" onclick="spBack()">返回时间轴</button>`;
+    openSheet();
+  });
+}
+function spBack(){if(view.tab==='body')renderBody();else openBodyPhoto();}
 function openReview(){
   const plan=planOf();const p=person();
-  const ck=DB.checkins[DB.cur];
+  const ck=DB.checkins[curKey()]||{};
   const ws=plan.days.map(d=>ck[d.date]&&ck[d.date].w).filter(x=>x);
   const trainDays=plan.days.filter(d=>d.focus);
-  const doneDays=trainDays.filter(d=>d.ex.every(e=>(d.done[e]||0)>=EXLIB[e].sets)).length;
-  const pOk=plan.days.filter(d=>d.meals&&d.actual.p>=d.target.p*0.95).length;
-  const avgGap=plan.days.filter(d=>d.meals).reduce((s,d)=>s+d.gap,0)/7;
+  const doneDays=trainDays.filter(d=>d.ex.every(e=>(d.done[e]||0)>=adjEx(e).sets)).length;
+  /* v1.0：统计口径改为真实执行数据——训练按组级记录、饮食按实际摄入 */
+  const TS=DB.trainSets[curKey()]||{};
+  let setN=0;plan.days.forEach(d=>{const day=TS[d.date];if(!day)return;
+    Object.keys(day).forEach(k=>setN+=(day[k]||[]).filter(s=>s&&s.reps>0).length);});
+  const withIn=plan.days.filter(d=>intakeSum(d.date).n>0);
+  const pOk=withIn.filter(d=>intakeSum(d.date).p>=d.target.p*0.95).length;
+  const avgGap=withIn.length?Math.round(withIn.reduce((s,d)=>s+(d.target.kcal-intakeSum(d.date).k),0)/withIn.length):0;
   let sug=[];
   if(p.goal==='fat'){
     if(ws.length>=2){const dw=ws[ws.length-1]-ws[0];
@@ -881,19 +2119,51 @@ function openReview(){
     }else sug.push('记录晨重满一周，用趋势判断而非单日。');
   }
   if(doneDays/trainDays.length<0.7)sug.push('训练完成率偏低：可把每周训练日改为更现实的次数，能坚持的才有效。');
-  if(Math.abs(avgGap)>150)sug.push('平均缺口偏大，容易代谢受损：饮食按食谱吃满蛋白和热量下限。');
+  if(!withIn.length)sug.push('本周还没有实际摄入记录：每餐确认「吃了」或拍照，复盘就按实际吃的算。');
+  else sug.push('饮食按实际吃统计：'+withIn.length+' 天有记录，实际蛋白达标 '+pOk+' 天。');
   sug.push('肌酸每日 3-5g 无冲击期、与碳水同服；补剂只是配角，先管睡眠。');
-  const svg=ws.length>1?spark(ws):'';
+  /* v1.1：体重看 7 日均值（单日波动是水分），围度看较首次的变化 */
+  const wt=weightTrend();
+  /* v1.1：容量对比（P1-7）——本周 vs 上周的正式组数与吨位 */
+  const mon=plan.monday;
+  const monD=new Date(mon+'T00:00:00');
+  const prevMon=dstr(new Date(monD.getTime()-7*86400000));
+  const tNow=tonnageBetween(mon,dstr(new Date(monD.getTime()+6*86400000)));
+  const tPrev=tonnageBetween(prevMon,dstr(new Date(monD.getTime()-86400000)));
+  const capTxt=(tPrev.n?(function(){const d=n=>{
+      if(!tPrev.n)return '';
+      const p=Math.round((n-tPrev.n)/tPrev.n*100);
+      return p===0?' · 与上周持平':(p>0?' · 较上周 +'+p+'%':' · 较上周 '+p+'%');
+    };return '本周容量 '+tNow.n+' 组 / '+tNow.t+'kg'+d(tNow.n);})():'本周容量 '+tNow.n+' 组 / '+tNow.t+'kg');
+  const mm=measuresOf();const mds=Object.keys(mm).sort();
+  let measHtml='';
+  if(mds.length){
+    const first=mm[mds[0]],last=mm[mds[mds.length-1]];
+    const parts=MEAS_KEY.filter(([k])=>last[k]).map(([k,n])=>{
+      if(first[k]&&mds[0]!==mds[mds.length-1]){
+        const dd=+(last[k]-first[k]).toFixed(1);
+        return n+' '+last[k]+(dd?'（'+(dd>0?'+':'')+dd+'）':'（持平）');
+      }
+      return n+' '+last[k];
+    });
+    measHtml=`<div class="hr"></div><div class="muted">围度 · 最近一次 ${mds[mds.length-1].slice(5).replace('-','/')}（括号=较首次变化 cm）</div>
+      <div class="tagline">${parts.map(x=>`<span class="tag">${x}</span>`).join('')}</div>`;
+  }
   $('sheet').innerHTML=`<h3>本周复盘 · ${pName()}</h3>
-    <div class="kpis" style="margin:12px 0">
+    <div class="kpis" style="margin:12px 0;grid-template-columns:repeat(2,1fr)">
       <div class="kpi"><b>${doneDays}/${trainDays.length}</b><span>训练完成</span></div>
-      <div class="kpi"><b>${pOk}/7</b><span>蛋白达标</span></div>
-      <div class="kpi"><b>${Math.round(avgGap)}</b><span>平均缺口</span></div>
+      <div class="kpi"><b>${setN}</b><span>正式组完成</span></div>
+      <div class="kpi"><b>${pOk}/${withIn.length||0}</b><span>蛋白达标(实际)</span></div>
+      <div class="kpi"><b>${avgGap}</b><span>平均差值(实际)</span></div>
     </div>
-    ${svg?`<div class="muted">本周体重趋势</div>${svg}`:''}
+    <div class="note" style="margin-top:2px">${capTxt}（上周 ${tPrev.n} 组 / ${tPrev.t}kg）</div>
+    ${wt.series.length>1?`<div class="muted">近 14 天体重（浅点=每次称重，蓝线=7 日均值）</div>${sparkW(wt.series)}`:''}
+    ${wt.recent!=null?`<div class="note" style="margin-top:6px">7 日均值 <b style="font-size:15px">${wt.recent}kg</b>${wt.diff!=null?`（较前 7 日 ${wt.diff>0?'+':''}${wt.diff}kg${((p.goal==='fat'&&wt.diff<0)||(p.goal!=='fat'&&wt.diff>0))?' · 方向正确':''}）`:''} · 本周称重 ${ws.length}/7 天</div>`:'<div class="note">还没有体重记录：晨起空腹称，连续 7 天才有可信的 7 日均值。</div>'}
+    ${measHtml}
     <div class="hr"></div>
     ${sug.map(s=>`<div class="note" style="margin-bottom:8px">· ${s}</div>`).join('')}
-    <button class="btn wide" style="margin-top:8px" onclick="closeSheet()">知道了</button>`;
+    <button class="btn wide" style="margin-top:8px" onclick="openMeasure()">记录围度</button>
+    <button class="btn ghost wide" style="margin-top:8px" onclick="closeSheet()">知道了</button>`;
   openSheet();
 }
 function spark(ws){
@@ -902,23 +2172,432 @@ function spark(ws){
   const path=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
   return `<svg class="spark" viewBox="0 0 ${w} ${h}"><polyline points="${path}" fill="none" stroke="#2f7cf6" stroke-width="2.5" stroke-linejoin="round"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#2f7cf6"/>`).join('')}</svg>`;
 }
+/* 体重序列图：浅色原始点 + 蓝色 7 日均线（v1.1） */
+function sparkW(series){
+  const w=320,h=72,pad=7;
+  const ws=series.map(x=>x.w);
+  const min=Math.min(...ws),max=Math.max(...ws),r=(max-min)||1;
+  const X=i=>series.length>1?(i/(series.length-1))*(w-pad*2)+pad:w/2;
+  const Y=v=>h-pad-((v-min)/r)*(h-pad*2);
+  const ma=series.map((_,i)=>{const a=series.slice(Math.max(0,i-6),i+1);return a.reduce((s,x)=>s+x.w,0)/a.length;});
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}">
+    <polyline points="${series.map((p,i)=>X(i).toFixed(1)+','+Y(p.w).toFixed(1)).join(' ')}" fill="none" stroke="#c9dcf5" stroke-width="1.5" stroke-linejoin="round"/>
+    <polyline points="${ma.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="#2f7cf6" stroke-width="2.5" stroke-linejoin="round"/>
+    ${series.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p.w).toFixed(1)}" r="2.5" fill="#9db8d8"/>`).join('')}
+  </svg>`;
+}
 
+/* ---------- 本周肌群训练量 & 恢复状态（v1.1 · P1-2 / P1-7） ---------- */
+function groupVolume(){
+  const plan=planOf();const TS=(DB.trainSets||{})[curKey()]||{};
+  const out={};
+  plan.days.forEach(d=>{
+    const day=TS[d.date];if(!day)return;
+    Object.keys(day).forEach(k=>{
+      const arr=(day[k]||[]).filter(s=>s&&s.reps>0);
+      if(!arr.length)return;
+      const g=muGroup(k);
+      out[g]=out[g]||{sets:0,ton:0};
+      out[g].sets+=arr.length;
+      arr.forEach(s=>{out[g].ton+=(s.w||0)*s.reps;});
+    });
+  });
+  return out;
+}
+function lastTrainedAll(){
+  const TS=(DB.trainSets||{})[curKey()]||{};
+  const out={};
+  Object.keys(TS).forEach(date=>{
+    const day=TS[date]||{};
+    Object.keys(day).forEach(k=>{
+      if(!(day[k]||[]).some(s=>s&&s.reps>0))return;
+      const g=muGroup(k);
+      if(!out[g]||date>out[g])out[g]=date;
+    });
+  });
+  return out;
+}
+function dBetween(d1,d2){return Math.round((new Date(d2+'T00:00:00')-new Date(d1+'T00:00:00'))/86400000);}
+function volumeCardHTML(){
+  const vol=groupVolume();
+  const gt=Object.keys(vol);
+  if(!gt.length)return `<div class="card"><h2>本周肌群训练量</h2><div class="note">完成组后，这里会按肌群统计周组数与恢复状态。常规建议：每个肌群每周 10-20 个正式组，同一肌群隔 48 小时再练。</div></div>`;
+  const last=lastTrainedAll();const today=dstr(new Date());
+  const order=['chest','back','leg','shoulder','biceps','triceps','core','other'];
+  const rows=gt.sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(g=>{
+    const v=vol[g];
+    const ds=last[g]?dBetween(last[g],today):null;
+    let recTxt='',col='var(--sub)';
+    if(ds===null)recTxt='本周还没练';
+    else if(ds===0){recTxt='今天练过 · 恢复中';col='var(--warn)';}
+    else if(ds<=2){recTxt='距上次 '+ds+' 天 · 恢复中';col='var(--warn)';}
+    else if(ds<=4){recTxt='距上次 '+ds+' 天 · 可再练';col='var(--ok)';}
+    else {recTxt='距上次 '+ds+' 天 · 该安排了';col='var(--bad)';}
+    const sc=v.sets<10?'var(--warn)':(v.sets>22?'var(--bad)':'var(--ok)');
+    return `<div class="li"><div class="n"><b>${MUGROUP_N[g]||g} <span style="font-weight:400;font-size:11px;color:${col}">${recTxt}</span></b>
+      <span>建议 10-20 组/周${v.ton>0?' · 容量 '+Math.round(v.ton)+'kg':''}</span></div>
+      <div class="k" style="color:${sc}">${v.sets} 组</div></div>`;
+  }).join('');
+  return `<div class="card"><h2>本周肌群训练量 <span class="more">按正式组</span></h2>${rows}</div>`;
+}
+function tonnageBetween(from,to){
+  const TS=(DB.trainSets||{})[curKey()]||{};
+  let t=0,n=0;
+  Object.keys(TS).forEach(date=>{
+    if(date<from||date>to)return;
+    const day=TS[date]||{};
+    Object.keys(day).forEach(k=>{(day[k]||[]).forEach(s=>{if(s&&s.reps>0){t+=(s.w||0)*s.reps;n++;}});});
+  });
+  return {t:Math.round(t),n:n};
+}
+/* ---------- 消息提醒中心 ---------- */
+function updateBadge(){
+  const n=(DB.msgs||[]).filter(m=>!m.read).length;
+  const el=$('msgBadge');
+  if(!el)return;
+  if(n>0){el.style.display='inline';el.textContent=n>99?'99+':n;}else{el.style.display='none';}
+}
+function ensureMsg(m){
+  if(DB.msgs.some(x=>x.key===m.key))return false;
+  DB.msgs.unshift(m);
+  if(DB.msgs.length>60)DB.msgs=DB.msgs.slice(0,60);
+  save();updateBadge();return true;
+}
+function msgWhen(ts){
+  const m=Math.floor((Date.now()-ts)/60000);
+  if(m<1)return '刚刚';
+  if(m<60)return m+' 分钟前';
+  const h=Math.floor(m/60);if(h<24)return h+' 小时前';
+  const d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate();
+}
+function catName(c){return c==='protein'?'蛋白':c==='carb'?'碳水':c==='veg'?'蔬菜':'脂肪';}
+function stockFillDefault(cat){
+  const add={protein:['chicken','egg'],carb:['rice','oat'],veg:['broccoli','tomato'],fat:['oliveoil','nuts']}[cat]||[];
+  let n=0;add.forEach(k=>{if(!DB.fridge.some(f=>f.key===k)&&FOODS[k]){DB.fridge.push({key:k,stock:800,expire:''});n++;}});
+  save();toast(n?('已补齐 '+n+' 样，去「饮食」点整周换一批'):('默认食材已在冰箱'));
+  checkMessages();renderMsg();
+}
+function checkMessages(){
+  if(!DB.onboarded||!DB.persons.length)return;
+  const plan=planOf();if(!plan||!plan.days.length)return;
+  const t=dstr(new Date());const tid=todayIdx();
+  if(tid!==null){
+    const d=plan.days[tid];
+    ensureMsg({key:'plan-'+curKey()+'-'+t,type:'plan',
+      title:'今日 · '+(d.focus?(d.title+'（'+TYPEN[d.type]+'日）'):'休息日'),
+      body:d.focus?('动作：'+d.ex.map(e=>EXLIB[e].name).join('、')+'。训练 '+d.ex.length+' 个动作 · 饮食目标 '+d.target.kcal+' kcal。')
+              :('安排：'+d.cardio+'。今天低碳 '+d.target.c+'g · 蛋白 '+d.target.p+'g。'),
+      ts:Date.now(),read:false});
+  }
+  // 库存类提醒（每天每类最多一条）
+  ['protein','carb','veg'].forEach(cat=>{
+    const n=fridgeKeys(cat).length;
+    if(n===0){
+      ensureMsg({key:'stock-'+curKey()+'-'+t+'-'+cat,type:'stock',
+        title:'冰箱缺'+catName(cat)+'类食材',
+        body:'食谱和拍照记录里该类将无法选择。点下方一键补齐默认食材，或去「饮食 → 冰箱」自己加。',
+        ts:Date.now(),read:false,act:{t:'一键补齐',fn:"stockFillDefault('"+cat+"')"}});
+    }else if(n===1){
+      ensureMsg({key:'stock-low-'+curKey()+'-'+t+'-'+cat,type:'stock',
+        title:'冰箱'+catName(cat)+'类只剩 1 种',
+        body:'食谱会连续使用它。建议再买 1-2 样同类替换着吃。',
+        ts:Date.now(),read:false});
+    }
+  });
+  // 周报告（每周一份）
+  buildWeekReport();
+  updateBadge();
+}
+function buildWeekReport(){
+  const plan=planOf(curKey());if(!plan)return;
+  const wkKey='report-'+curKey()+'-'+plan.monday;
+  const p=person();const ck=DB.checkins[curKey()]||{};
+  const ws=plan.days.map(d=>ck[d.date]&&ck[d.date].w).filter(x=>x);
+  const trainDays=plan.days.filter(d=>d.focus);
+  const doneDays=trainDays.filter(d=>d.ex.every(e=>(d.done[e]||0)>=adjEx(e).sets)).length;
+  /* v1.0 真实执行口径：组级训练记录 + 实际摄入（计划食谱不再冒充实际） */
+  const TS=DB.trainSets[curKey()]||{};
+  let setN=0;
+  plan.days.forEach(d=>{const day=TS[d.date];if(!day)return;
+    Object.keys(day).forEach(k=>setN+=(day[k]||[]).filter(s=>s&&s.reps>0).length);});
+  const withIn=plan.days.filter(d=>intakeSum(d.date).n>0);
+  const pOk=withIn.filter(d=>intakeSum(d.date).p>=d.target.p*0.95).length;
+  const avgK=withIn.length?Math.round(withIn.reduce((s,d)=>s+intakeSum(d.date).k,0)/withIn.length):0;
+  const avgP=withIn.length?Math.round(withIn.reduce((s,d)=>s+intakeSum(d.date).p,0)/withIn.length):0;
+  const avgGap=withIn.length?Math.round(withIn.reduce((s,d)=>s+(d.target.kcal-intakeSum(d.date).k),0)/withIn.length):null;
+  // RPE 汇总（已记录的训练日）
+  const rpeDays=plan.days.filter(d=>d.focus&&d.rpe&&Object.keys(d.rpe).length);
+  const allRpe=[];rpeDays.forEach(d=>Object.keys(d.rpe).forEach(k=>allRpe.push(d.rpe[k])));
+  const avgRpe=allRpe.length?Math.round(allRpe.reduce((a,b)=>a+b,0)/allRpe.length*10)/10:null;
+  const hiRpe=allRpe.filter(v=>v>=9).length;
+  let sug=null,sugTxt=[];
+  if(p.goal==='fat'){
+    if(ws.length>=2){const dw=ws[ws.length-1]-ws[0];
+      if(dw>=0){sug={dC:-20};sugTxt.push('体重未降：下周碳水 -20g/日，或加一次爬楼机 30 分钟');}
+      else if(dw<=-p.weight*0.016){sug={dC:20};sugTxt.push('降得偏快（周降 >1.6% 体重）：下周碳水 +20g/日，防掉代谢');}
+      else sugTxt.push('体重速度合适（周降 0.3-1%），维持当前方案');
+    }else sugTxt.push('晨重记录不足 2 天：连续记录一周后再谈调整');
+  }else{
+    if(ws.length>=2){const dw=ws[ws.length-1]-ws[0];
+      if(dw<0.2){sug={dC:30};sugTxt.push('体重没涨：下周碳水 +30g/日（约 +120kcal）');}
+      else if(dw>0.7){sug={dC:-20};sugTxt.push('涨得偏快（周涨 >0.7kg）：下周碳水 -20g/日，控制脂肪增速');}
+      else sugTxt.push('增重速度理想（周 +0.2-0.5kg），维持');
+    }else sugTxt.push('晨重记录不足 2 天：连续记录一周后再谈调整');
+  }
+  if(doneDays/Math.max(trainDays.length,1)<0.7&&trainDays.length>0)sugTxt.push('训练完成率 '+doneDays+'/'+trainDays.length+'：把训练日调到能坚持的频率（我的→编辑档案）');
+  if(withIn.length)sugTxt.push('实际饮食：'+withIn.length+' 天有记录，日均 '+avgK+'kcal / 蛋白 '+avgP+'g（目标 '+plan.macro.kcal+'kcal）');
+  else sugTxt.push('本周无实际摄入记录：每餐点「替换→按计划吃」或拍照记录，周报即按实际吃的统计');
+  if(withIn.length&&pOk<Math.max(3,withIn.length/2))sugTxt.push('蛋白达标（实际）仅 '+pOk+'/'+withIn.length+' 天：优先把每餐主料蛋白吃满');
+  if(avgGap!==null&&Math.abs(avgGap)>150)sugTxt.push('实际平均差值 '+avgGap+'kcal：按食谱吃满蛋白与热量下限，热量差过大反而损失代谢');
+  if(avgRpe!==null){
+    if(avgRpe>=8.8)sugTxt.push('本周平均 RPE '+avgRpe+'（其中 '+hiRpe+' 次接近力竭）：疲劳在堆积，建议减载一周——每动作 -1 组，重量不减');
+    else if(avgRpe<=6.8)sugTxt.push('本周平均 RPE '+avgRpe+'：整体刺激偏轻，可以再加点重量或次数');
+    else sugTxt.push('本周平均 RPE '+avgRpe+'：强度合适，保持');
+  }else sugTxt.push('跟练结束后顺手记一下 RPE（力竭程度），记满一周就能自动微调计划');
+  const body='体重记录 '+ws.length+'/7 天'+
+    (ws.length>=2?('（本周 '+(ws[ws.length-1]-ws[0]>=0?'+':'')+(ws[ws.length-1]-ws[0]).toFixed(1)+'kg）'):'')+
+    ' · 训练完成 '+doneDays+'/'+trainDays.length+'（实际共 '+setN+' 正式组）'+
+    (withIn.length?(' · 实吃 '+withIn.length+' 天，日均 '+avgK+'kcal/蛋白 '+avgP+'g'):' · 实际饮食无记录')+
+    (avgRpe!==null?(' · 平均RPE '+avgRpe):'')+'。\n'+sugTxt.map(x=>'· '+x).join('\n');
+  const adjOpt=sug?{dC:sug.dC,label:'应用调整：碳水 '+(sug.dC>0?'+':'')+sug.dC+'g/日（明天起）'}
+    :(avgRpe!==null&&avgRpe>=8.8?{deload:true,label:'一键减载周：每动作 -1 组（重量不减）'}:null);
+  const title='周报告 · '+(p.goal==='fat'?'减脂':'增肌')+'评估（'+plan.monday.slice(5)+' 周起）';
+  /* 本周已生成过 → 数据有更新时刷新正文与操作（保持已读状态不吵人） */
+  const old=DB.msgs.find(x=>x.key===wkKey);
+  if(old){
+    if(old.body!==body){old.body=body;old.adjust=adjOpt;save();updateBadge();}
+    return;
+  }
+  ensureMsg({key:wkKey,type:'report',title:title,
+    body:body,ts:Date.now(),read:false,adjust:adjOpt});
+}
+function msgRun(fn){try{eval(fn);}catch(e){toast('操作失败');}}
+function applyAdjust(dC){
+  const p=person();const plan=planOf(curKey());if(!plan)return;
+  const m0=macros(p);
+  const nc=Math.max(60,r5(m0.c+dC));
+  const mc={kcal:Math.round(4*nc+4*m0.p+9*m0.f),c:nc,p:m0.p,f:m0.f,B:m0.B,tdee:m0.tdee};
+  plan.macro=mc;
+  const tid=todayIdx();
+  const alloc=cycleAlloc(mc,plan.days.map(d=>d.type));
+  plan.days.forEach((d,i)=>{
+    if(tid===null||i>tid){d.target=alloc[d.type];genDayMeals(p,plan,i);}
+  });
+  plan.adjust={dC:dC,ts:Date.now()};
+  ensureMsg({key:'adjust-done-'+Date.now(),type:'adjust',
+    title:'已应用周调整 · 碳水 '+(dC>0?'+':'')+dC+'g/日',
+    body:'明天的食谱已按新目标重排（热量 '+mc.kcal+'kcal/日）；打卡与完成记录保留。若两周后体重仍不动，再评估一次。',
+    ts:Date.now(),read:false});
+  save();updateBadge();
+  if($('sheet')&&$('sheet').classList.contains('on'))renderMsg();
+  if(view.tab==='today')renderToday();
+  toast('调整已应用，明天生效');
+}
+function msgRead(key){
+  const m=DB.msgs.find(x=>x.key===key);if(m){m.read=true;save();updateBadge();}
+}
+function openMsg(){checkMessages();renderMsg();}
+function renderMsg(){
+  updateBadge();
+  if(!DB.msgs.length){
+    $('sheet').innerHTML='<h3>消息</h3><div class="note" style="margin:10px 0">暂时没有消息。打开 App 时会自动生成：今日计划提醒、冰箱库存提醒、每周评估报告（带一键调整）。</div><button class="btn wide" onclick="closeSheet()">关闭</button>';
+    openSheet();return;
+  }
+  const tn={plan:'计划',stock:'库存',report:'报告',adjust:'调整'};
+  $('sheet').innerHTML='<h3>消息 <span class="muted" style="font-size:11px;font-weight:400">未读 '+DB.msgs.filter(m=>!m.read).length+'</span></h3>'+DB.msgs.map(m=>`
+    <div class="msgcard ${m.type} ${m.read?'':'unread'}" onclick="msgRead('${m.key}');this.classList.remove('unread')">
+      <div class="mh"><b>${m.title}</b><span>${msgWhen(m.ts)}</span></div>
+      <div class="body">${m.body.replace(/\n/g,'<br>')}</div>
+      ${m.adjust?`<div class="acts"><button class="btn sm" onclick="event.stopPropagation();${m.adjust.deload?'applyDeload()':'applyAdjust('+m.adjust.dC+')'}">${m.adjust.label}</button></div>`:''}
+      ${m.act?`<div class="acts"><button class="btn sm ghost" onclick="event.stopPropagation();msgRun('${m.act.fn.replace(/'/g,"\\'")}')">${m.act.t}</button></div>`:''}
+    </div>`).join('')+`<div style="text-align:center;margin:10px 0"><span class="more" style="color:var(--bad);cursor:pointer;font-size:12px" onclick="if(confirm('清空全部消息？')){DB.msgs=[];save();renderMsg();updateBadge();}">清空消息</span></div>
+<div style="height:30px"></div>`;
+  openSheet();
+}
+
+/* ---------- 身材页（v1.1.1）：体重/围度总览 + 记录/照片/趋势三视图 ---------- */
+function measSeries(k){
+  const m=measuresOf();
+  return Object.keys(m).sort().map(d=>({d:d,v:m[d][k]})).filter(x=>x.v!=null&&x.v!=='');
+}
+function bodyStatRows(){
+  const rows=[];
+  const p=person();
+  const ws=weightSeries(180);
+  if(ws.length){
+    const last=ws[ws.length-1],prev=ws.length>1?ws[ws.length-2]:null;
+    const diff=prev?+(last.w-prev.w).toFixed(1):null;
+    const good=diff==null?null:((diff>0)===(p.goal!=='fat'));
+    rows.push(`<div class="bodyStat"><div class="bn"><b>体重</b><span>${last.date.slice(5).replace('-','/')}${prev?' · 上次 '+prev.w+'kg':' · 首次记录'}</span></div>
+      <div class="bv">${last.w}<small> kg</small></div>
+      <div class="bd" style="color:${diff==null?'var(--sub)':(good?'var(--ok)':'var(--warn)')}">${diff==null?'—':(diff>0?'+':'')+diff}</div></div>`);
+  }else{
+    rows.push(`<div class="bodyStat"><div class="bn"><b>体重</b><span>还没有称重记录，先称一次</span></div><div class="bv">${p.weight}<small> kg</small></div><div class="bd" style="color:var(--sub)">—</div></div>`);
+  }
+  MEAS_KEY.forEach(([k,n,u])=>{
+    const s=measSeries(k);
+    if(!s.length){
+      rows.push(`<div class="bodyStat"><div class="bn"><b>${n}</b><span>未记录</span></div><div class="bv" style="color:var(--sub);font-size:13px">—</div><div class="bd"></div></div>`);
+      return;
+    }
+    const last=s[s.length-1],prev=s.length>1?s[s.length-2]:null;
+    const diff=prev?+(last.v-prev.v).toFixed(1):null;
+    rows.push(`<div class="bodyStat"><div class="bn"><b>${n}</b><span>${last.d.slice(5).replace('-','/')}${prev?' · 上次 '+prev.v+u:' · 首次记录'}</span></div>
+      <div class="bv">${last.v}<small> ${u}</small></div>
+      <div class="bd" style="color:${diff==null?'var(--sub)':(diff===0?'var(--sub)':'var(--pri)')}">${diff==null?'—':(diff>0?'+':'')+diff}</div></div>`);
+  });
+  return rows.join('');
+}
+function bodyHistHTML(){
+  const m=measuresOf();const ds=Object.keys(m).sort().reverse().slice(0,10);
+  if(!ds.length)return '';
+  return `<div class="hr"></div><div class="muted" style="margin-bottom:2px">历史围度（最近 ${ds.length} 条）</div>`+
+    ds.map(d=>{
+      const v=m[d];
+      const txt=MEAS_KEY.filter(([k])=>v[k]!=null&&v[k]!=='').map(([k,n,u])=>n+' '+v[k]+u).join(' · ');
+      return `<div class="li"><div class="n"><b>${d.slice(5).replace('-','/')}${d===dstr(new Date())?' · 今天':''}</b><span>${txt||'—'}</span></div>
+        <button class="btn sm line" onclick="measDel('${d}')">删</button></div>`;
+    }).join('');
+}
+function measDel(d){
+  const mid=curKey();
+  if(!confirm('删除 '+d+' 的围度记录？'))return;
+  if(DB.measures&&DB.measures[mid]&&DB.measures[mid][d]){delete DB.measures[mid][d];save();renderBody();toast('已删除 '+d+' 的围度记录');}
+}
+function bodyRecHTML(){
+  const t=dstr(new Date());
+  const cur=measuresOf()[t]||{};
+  const ck=(DB.checkins[curKey()]||{})[t];
+  const prev=prevMeasure();
+  return `<div class="card">
+    <div class="sub2" style="margin-bottom:10px">晨起空腹、自然站立、皮尺贴皮不勒紧；量哪里填哪里。同日再改只覆盖填写的项。</div>
+    <div class="fgrid">
+      <div class="fld full"><label>体重 kg</label><input id="bd_w" type="number" step="0.1" inputmode="decimal" value="${ck&&ck.w?ck.w:''}" placeholder="${person().weight}"></div>
+      ${MEAS_KEY.map(([k,n,u])=>{
+        const pv=(prev&&prev.v[k]!=null)?prev.v[k]:null;
+        return `<div class="fld"><label>${n} ${u}${pv?'（上次 '+pv+'）':''}</label><input id="bd_${k}" type="number" step="0.1" inputmode="decimal" value="${cur[k]!=null?cur[k]:''}" placeholder="${pv||''}"></div>`;
+      }).join('')}
+    </div>
+    <button class="btn wide" style="margin-top:12px" onclick="saveBodyRec()">保存今日记录</button>
+    ${bodyHistHTML()}
+  </div>`;
+}
+function saveBodyRec(){
+  const t=dstr(new Date());
+  const w=parseFloat($('bd_w').value);
+  if(w&&(w<25||w>250)){toast('体重数字不太对');return;}
+  const rec={};let n=0;
+  MEAS_KEY.forEach(([k])=>{const el=$('bd_'+k);if(!el)return;const v=parseFloat(el.value);if(v>0&&v<=100){rec[k]=+v.toFixed(1);n++;}});
+  if(!w&&!n){toast('至少填一项再保存');return;}
+  const mid=curKey();
+  if(n){
+    DB.measures=DB.measures||{};DB.measures[mid]=DB.measures[mid]||{};
+    DB.measures[mid][t]=Object.assign({},DB.measures[mid][t]||{},rec);
+  }
+  if(w){
+    DB.checkins[mid]=DB.checkins[mid]||{};
+    DB.checkins[mid][t]=Object.assign({},DB.checkins[mid][t]||{},{w:w});
+    person().weight=w;
+  }
+  save();renderTop();renderBody();
+  toast('已保存：'+(w?('体重 '+w+'kg'):'')+((w&&n)?' · ':'')+(n?('围度 '+n+' 项'):''));
+}
+function bodyPhotoHTML(){
+  const list=sphotosOf().filter(x=>x.view===SPV).sort((a,b)=>a.date<b.date?1:-1);
+  return `<div class="card">
+    <div class="seg" id="sp_view">${SPHOTO_VIEW.map(([v,n])=>`<button data-v="${v}" class="${v===SPV?'on':''}" onclick="SPV='${v}';renderBody()">${n}</button>`).join('')}</div>
+    <button class="btn wide" style="margin-top:10px" onclick="spPhotoPick()">📷 添加今日${spName(SPV)}照</button>
+    ${list.length?`
+      <div class="row" style="justify-content:space-between;margin-top:12px"><b style="font-size:13px">时间轴（${list.length} 张）</b>
+      ${list.length>=2?`<span class="more" style="color:var(--pri);cursor:pointer" onclick="openCompare()">最早 vs 最近 对比 ›</span>`:''}</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">
+        ${list.map(x=>`<div style="position:relative" onclick="spView('${x.id}')">
+          <img class="phThumb" data-big="1" data-photoid="${x.imgId}" style="width:100%;height:112px;object-fit:cover;border-radius:10px;background:#eef3fa" alt="">
+          <div style="position:absolute;left:5px;bottom:5px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;padding:1px 6px;border-radius:6px">${x.date.slice(5).replace('-','/')}</div>
+          <div style="position:absolute;right:5px;top:5px;background:rgba(0,0,0,.5);color:#fff;font-size:12px;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%" onclick="event.stopPropagation();spDel('${x.id}')">×</div>
+        </div>`).join('')}
+      </div>`:'<div class="note" style="margin-top:10px">还没有这个角度的照片。同角度、同光线、同距离才有可比性：减脂期每 2 周、增肌期每 4 周拍一次。</div>'}
+    <div class="note" style="margin-top:8px">照片只存本机 IndexedDB，不上传任何服务器；换手机请先导出备份。</div>
+  </div>`;
+}
+function bodyTrendHTML(){
+  const wt=weightTrend();
+  let html=`<div class="card"><h2>体重趋势 <span class="more">7 日均值</span></h2>
+    ${wt.recent!=null?`<div class="note" style="margin-bottom:6px">7 日均值 <b style="font-size:15px">${wt.recent}kg</b>${wt.diff!=null?`（较前 7 日 ${wt.diff>0?'+':''}${wt.diff}kg）`:''} · 近 7 天称重 ${wt.n7} 天</div>`:''}
+    ${wt.series.length>1?`<div class="muted">近 14 天（浅点=每次称重，蓝线=7 日均值）</div>${sparkW(wt.series)}`:'<div class="note">连续记录几天体重后出现曲线。</div>'}
+  </div>`;
+  let inner='';
+  MEAS_KEY.forEach(([k,n,u])=>{
+    const s=measSeries(k);
+    if(!s.length)return;
+    const first=s[0],last=s[s.length-1];
+    const diff=+(last.v-first.v).toFixed(1);
+    inner+=`<div class="li"><div class="n"><b>${n}</b><span>${first.d.slice(5).replace('-','/')} ${first.v}${u} → ${last.d.slice(5).replace('-','/')} ${last.v}${u}${s.length>2?' · '+s.length+' 次':''}</span></div>
+      <div class="k" style="color:${diff===0?'var(--sub)':'var(--pri)'}">${diff>0?'+':''}${diff}${u}</div></div>`;
+    if(s.length>1)inner+=`<div style="margin:-4px 0 6px">${spark(s.map(x=>x.v))}</div>`;
+  });
+  html+=`<div class="card"><h2>围度趋势 <span class="more">首次 → 最近</span></h2>${inner||'<div class="note">记录两次以上围度后出现趋势。</div>'}</div>`;
+  return html;
+}
+function renderBody(){
+  const p=person();
+  const wt=weightTrend();
+  if(!view.btab)view.btab='rec';
+  const tb=(k,n)=>`<button data-v="${k}" class="${view.btab===k?'on':''}" onclick="view.btab='${k}';renderBody()">${n}</button>`;
+  $('bodyWrap').innerHTML=`
+  <div class="card">
+    <h2>体重记录 <span class="more">${dstr(new Date())} 周${CN_D[(new Date().getDay()+6)%7]}</span></h2>
+    <div class="row">
+      <div><div class="big" style="font-size:26px">${p.weight}<small>kg</small></div>
+      <div class="muted" style="margin-top:2px">7 日均值 ${wt.recent!=null?wt.recent+'kg':'—'}${wt.diff!=null?' · 较前 7 日 '+(wt.diff>0?'+':'')+wt.diff+'kg':''}</div></div>
+      <button class="btn ghost sm" onclick="openWeight()">称体重</button>
+    </div>
+  </div>
+  <div class="card"><h2>身体数据 <span class="more">最新 vs 上次</span></h2>${bodyStatRows()}</div>
+  <div class="seg" style="margin:12px 0">${tb('rec','记录')}${tb('photo','照片')}${tb('trend','趋势')}</div>
+  <div id="bodySub">${view.btab==='rec'?bodyRecHTML():(view.btab==='photo'?bodyPhotoHTML():bodyTrendHTML())}</div>`;
+  if(view.btab==='photo')fillPhotos();
+}
 /* ---------- 我的 ---------- */
 function renderMe(){
   const p=person(),m=macros(p);
+  const memList=DB.persons.map((pp,i)=>`
+    <div class="li"><div class="n"><b>${esc(pp.name||('成员'+(i+1)))} ${i===DB.cur?'<span style="color:var(--ok);font-size:11px">当前</span>':''}</b>
+      <span>${pp.height}cm/${pp.weight}kg · ${pp.goal==='fat'?'减脂':'增肌'} · ${pp.split===5?'五分化':'三分化'} · 每周 ${pp.trainDays} 练</span></div>
+      ${i===DB.cur?'':`<button class="btn sm ghost" onclick="memSwitch(${i})">切换</button>`}
+      <button class="btn sm line" onclick="memEdit(${i})">编辑</button>
+      ${DB.persons.length>1?`<button class="btn sm danger" onclick="memDel(${i})">删</button>`:''}
+    </div>`).join('');
+  const wt=weightTrend(),lm=lastMeasure();
   $('meWrap').innerHTML=`
-  <div class="card"><h2>${esc(pName())}的档案 <span class="more" onclick="switchPerson()">切换到${pName(DB.cur==='him'?'her':'him')}</span></h2>
+  <div class="card"><h2>${esc(pName())}的档案</h2>
     <div class="row"><div><div class="big" style="font-size:22px">${p.height}cm / ${p.weight}kg</div>
     <div class="muted" style="margin-top:2px">${p.goal==='fat'?'减脂':'增肌'} · ${p.split===5?'五分化':'三分化'} · 每周 ${p.trainDays} 练 · ${p.expYr||1} 年经验</div></div></div>
     <div class="tagline"><span class="tag">BMR ${m.B}</span><span class="tag">TDEE ${m.tdee}</span><span class="tag">日均 ${m.kcal} kcal</span><span class="tag">蛋白 ${m.p}g</span><span class="tag">碳 ${m.c}g</span><span class="tag">脂 ${m.f}g</span></div>
     <button class="btn line wide" style="margin-top:12px" onclick="openEditProfile()">编辑档案（改目标/分化/体重）</button>
   </div>
-  <div class="card"><h2>本周复盘</h2>
-    <button class="btn ghost wide" onclick="openReview()">查看训练完成度 / 蛋白达标 / 体重趋势</button>
+  <div class="card"><h2>身体数据 <span class="more" onclick="openReview()">本周复盘 ›</span></h2>
+    <div class="row">
+      <div><div class="big" style="font-size:22px">${wt.recent!=null?wt.recent+'<small>kg</small>':'—'}</div>
+      <div class="muted" style="margin-top:2px">体重 7 日均值${wt.diff!=null?' · 较前 7 日 '+(wt.diff>0?'+':'')+wt.diff+'kg':''}${wt.recent==null?' · 连续称 7 天更准':''}</div></div>
+      <button class="btn ghost sm" onclick="openWeight()">称体重</button>
+      <button class="btn ghost sm" onclick="openMeasure()">记围度</button>
+    </div>
+    ${lm?`<div class="setline"><span>围度 ${lm.date.slice(5).replace('-','/')}</span><span>${MEAS_KEY.filter(([k])=>lm.v[k]).map(([k,n])=>n+' '+lm.v[k]).join(' · ')}</span></div>`:'<div class="setline"><span>围度</span><span>还没记录过，减脂期腰围比体重更说明问题</span></div>'}
+    <div class="li" style="cursor:pointer" onclick="openBodyPhoto()"><div class="n"><b>身材照片时间轴</b><span>正面/侧面/背面按时间管理 · 同角度最早vs最近对比</span></div><div class="k">›</div></div>
+    <button class="btn line wide" style="margin-top:10px" onclick="openReview()">查看训练完成度 / 蛋白达标 / 体重趋势</button>
   </div>
-  <div class="card"><h2>数据</h2>
-    <div class="li" style="cursor:pointer" onclick="exportData()"><div class="n"><b>导出备份</b><span>换手机时导入可恢复</span></div><div class="k">›</div></div>
-    <div class="li" style="cursor:pointer" onclick="importData()"><div class="n"><b>导入备份</b><span>选择之前导出的 JSON</span></div><div class="k">›</div></div>
+  <div class="card"><h2>成员 <span class="muted" style="font-size:11px;font-weight:400">各成员计划与打卡独立保存</span></h2>
+    ${memList}
+    ${DB.persons.length<2?`<button class="btn ghost wide" style="margin-top:8px" onclick="openAddMember()">+ 添加成员（共用设备时）</button>`:'<div class="note" style="margin-top:8px">两人共用一台设备时，右上角一键切换成员。</div>'}
+  </div>
+  <div class="card"><h2>数据 <span class="muted" style="font-size:10px;font-weight:400">v1.2 · 数据结构 v${DB.ver} · 缓存 v15</span></h2>
+    <div class="li" style="cursor:pointer" onclick="openFoodLib()"><div class="n"><b>食物库管理</b><span>改营养值 · 加自定义食物（食谱与实际记录共用）</span></div><div class="k">›</div></div>
+    <div class="li" style="cursor:pointer" onclick="exportData()"><div class="n"><b>导出备份</b><span>一个 JSON：全部记录 + 照片，换手机导入即恢复</span></div><div class="k">›</div></div>
+    <div class="li"><div class="n"><b>上次导出备份</b>${backupHint()}</div></div>
+    <div class="li" style="cursor:pointer" onclick="importData()"><div class="n"><b>导入备份</b><span>选择之前导出的 JSON（新旧版本都识别）</span></div><div class="k">›</div></div>
+    <div class="li"><div class="n"><b>存储状态</b><span>结构化数据存 localStorage · 照片存 IndexedDB，互不拖累</span></div><div class="k" style="color:${window.__lsFail?'var(--bad)':'var(--ok)'}">${window.__lsFail?'内存模式':'正常'}</div></div>
+    <div class="li"><div class="n"><b>自动镜像</b><span>数据在 IndexedDB 同步留一份，主存储被系统清空时启动自动找回</span></div><div class="k" style="color:${window.__mirrorBad?'var(--warn)':'var(--ok)'}">${window.__mirrorBad?'不可用':'已启用'}</div></div>
     <div class="li"><div class="n"><b>本地运行</b><span>零依赖，数据只在这台手机/电脑上</span></div><div class="k" style="color:var(--ok)">无依赖</div></div>
   </div>
   <div class="card"><h2>方法说明</h2><div class="note">
@@ -959,33 +2638,357 @@ function saveProfile(){
   const gv=$('pf_goal').querySelector('.on');if(gv)p.goal=gv.dataset.v;
   const sv=$('pf_split').querySelector('.on');if(sv)p.split=parseInt(sv.dataset.v);
   const dv=$('pf_days').querySelector('.on');if(dv)p.trainDays=parseInt(dv.dataset.v);
-  save();genPlan(p,DB.cur);save();view.day=null;closeSheet();renderTop();go(view.tab);
-  toast('档案已更新，本周计划已按新目标重排');
+  const key=curKey();
+  const old=DB.plans[key];const hadProgress=old&&planHasProgress(old);
+  genPlan(p,key,{keepProgress:true});/* 改档案：旧版含进度会先归档，已发生的 done/RPE 按日期带到新版 */
+  save();view.day=null;closeSheet();renderTop();go(view.tab);
+  toast('档案已更新，本周计划 V'+(DB.plans[key].v||1)+' 已按新目标重排'+(hadProgress?'（旧版已归档·训练进度保留）':''));
 }
 function openEditSplit(){openEditProfile();}
+function memSwitch(i){DB.cur=i;view.day=null;ensureWeek();save();renderTop();go('me');toast('已切换到 '+pName(i)+' 的计划');}
+function memEdit(i){DB.cur=i;save();renderTop();openEditProfile();}
+function memDel(i){
+  const nm=pName(i);
+  if(confirm('删除成员「'+nm+'」？该成员的计划与打卡记录将一并删除，不可恢复。'))return memDelDo(i);
+}
+function memDelDo(i){
+  const nm=pName(i);
+  const p=DB.persons[i];
+  const key=(p&&p.id)?p.id:('p'+i);   // v1.0：按成员 id 清理，删除/调序不再错位
+  /* 先记下该成员的照片 id，删记录后顺带清照片库 */
+  const imgIds=[];
+  if(DB.intake[key])Object.keys(DB.intake[key]).forEach(date=>(DB.intake[key][date]||[]).forEach(r=>{if(r.imgId)imgIds.push(r.imgId);}));
+  delete DB.plans[key];delete DB.checkins[key];if(DB.history)delete DB.history[key];
+  delete DB.trainAdj[key];delete DB.water[key];delete DB.intake[key];delete DB.trainSets[key];
+  imgIds.forEach(id=>photoDel(id));
+  DB.persons.splice(i,1);
+  if(DB.cur>=DB.persons.length)DB.cur=0;
+  save();renderTop();go('me');toast('已删除 '+nm+'（其计划、打卡、摄入与照片全部清理）');
+}
+function openAddMember(){
+  const html=`
+  <h3>添加成员</h3><div class="sub2">共用这台设备时才需要；各成员数据完全独立。</div>
+  <div class="fgrid">
+    <div class="fld"><label>称呼</label><input id="am_name" placeholder="例如：她"></div>
+    <div class="fld"><label>性别</label><div class="seg" id="am_sex"><button data-v="m" onclick="segPick('am_sex','m')">男</button><button data-v="f" class="on" onclick="segPick('am_sex','f')">女</button></div></div>
+    <div class="fld"><label>身高cm</label><input id="am_h" type="number" value="160"></div>
+    <div class="fld"><label>体重kg</label><input id="am_w" type="number" step="0.1" value="55"></div>
+    <div class="fld"><label>年龄</label><input id="am_age" type="number" value="28"></div>
+    <div class="fld full"><label>目标</label><div class="seg" id="am_goal"><button data-v="fat" class="on" onclick="segPick('am_goal','fat')">减脂</button><button data-v="muscle" onclick="segPick('am_goal','muscle')">增肌</button></div></div>
+    <div class="fld full"><label>训练方案</label><div class="seg" id="am_split"><button data-v="3" class="on" onclick="segPick('am_split','3')">三分化</button><button data-v="5" onclick="segPick('am_split','5')">五分化</button></div></div>
+    <div class="fld full"><label>每周训练天数</label><div class="seg" id="am_days"><button data-v="3" class="on" onclick="segPick('am_days','3')">3 天</button><button data-v="4" onclick="segPick('am_days','4')">4 天</button><button data-v="5" onclick="segPick('am_days','5')">5 天</button></div></div>
+  </div>
+  <button class="btn wide" style="margin-top:12px" onclick="saveAddMember()">创建成员并生成计划</button>`;
+  $('sheet').innerHTML=html;openSheet();
+}
+function saveAddMember(){
+  const nm=$('am_name').value.trim();
+  if(!nm){toast('先填称呼');return;}
+  if(DB.persons.length>=2){toast('最多两位成员');return;}
+  const sex=$('am_sex').querySelector('.on').dataset.v;
+  const goal=$('am_goal').querySelector('.on').dataset.v;
+  const split=parseInt($('am_split').querySelector('.on').dataset.v);
+  const trainDays=parseInt($('am_days').querySelector('.on').dataset.v);
+  const np={id:uid(),name:nm,sex:sex,height:parseFloat($('am_h').value)||160,weight:parseFloat($('am_w').value)||55,
+    age:parseInt($('am_age').value)||28,goal:goal,split:split,trainDays:trainDays,expYr:1};
+  DB.persons.push(np);
+  DB.cur=DB.persons.length-1;
+  genPlan(np,np.id);view.day=null;save();closeSheet();renderTop();go('today');
+  toast('成员「'+nm+'」已创建，本周计划已生成');
+}
+/* 导出：结构化数据 + IndexedDB 里的照片（base64 内嵌）打包成一个 JSON，恢复零缺件 */
 function exportData(){
-  const blob=new Blob([JSON.stringify(DB)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='练刻-备份-'+dstr(new Date())+'.json';a.click();
-  toast('已导出备份文件');
+  const gather=async()=>{
+    const photos={};
+    Object.keys(DB.intake||{}).forEach(mid=>Object.keys(DB.intake[mid]||{}).forEach(date=>{
+      (DB.intake[mid][date]||[]).forEach(r=>{if(r.imgId)photos[r.imgId]=null;});
+    }));
+    const ids=Object.keys(photos);
+    for(const id of ids){const b=await photoGet(id);if(b)photos[id]=await blobToDataURL(b);}
+    const payload={app:'lianke',ver:DB.ver,exportAt:Date.now(),db:DB,photos:photos};
+    const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='练刻-备份-'+dstr(new Date())+'.json';a.click();
+    DB.lastExportAt=Date.now();save();
+    toast('已导出完整备份：全部记录'+(ids.length?(' + '+ids.length+' 张照片'):'')+'，本机文件不上传任何服务器');
+  };
+  gather();
+}
+function backupHint(){
+  const t=DB.lastExportAt||0;
+  if(!t)return '<span style="color:var(--warn);font-size:11px">还没有导出过备份，建议导出一份存到网盘/电脑</span>';
+  const days=Math.floor((Date.now()-t)/86400000);
+  if(days>=14)return '<span style="color:var(--warn);font-size:11px">'+days+' 天前 · 建议重新导出一份</span>';
+  return '<span class="muted" style="font-size:11px">'+(days<=0?'今天已导出 · 状态良好':days+' 天前所含记录完整')+'</span>';
 }
 function importData(){
   const inp=document.createElement('input');inp.type='file';inp.accept='.json';
   inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();
-    r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.onboarded)throw 0;DB=d;save();location.reload();}catch(e){toast('备份文件格式不对');}};
+    r.onload=async()=>{
+      try{
+        const d=JSON.parse(r.result);
+        if(d&&d.app==='lianke'&&d.db){
+          /* v1.0 备份：先回照片库，再回主数据 */
+          const ids=Object.keys(d.photos||{});
+          for(const id of ids){
+            if(!d.photos[id])continue;
+            const b=await dataURLToBlob(d.photos[id]);
+            if(b)await photoPut(id,b);
+          }
+          DB=d.db;migrate();save();location.reload();
+        }else if(d&&d.onboarded){          // 旧版纯 DB 备份
+          DB=d;migrate();save();location.reload();
+        }else throw 0;
+      }catch(e){toast('备份文件格式不对');}
+    };
     r.readAsText(f);};
   inp.click();
 }
 
-/* ---------- 跟练播放器 ---------- */
-const P={ex:0,set:1,step:0,left:0,mode:'ready',restLeft:0,voice:true,wl:null,timer:null};
+/* 会话小结：全天完成且有 RPE 时推送消息 */
+function sessionSummary(){
+  try{
+    const d=curDay();if(!d||!d.focus)return;
+    const allDone=d.ex.every(e=>{(d.done[e]=d.done[e]||0);return true;});
+    const finished=d.ex.every(e=>(d.done[e]||0)>=adjEx(e).sets);
+    if(!finished||!d.rpe||!Object.keys(d.rpe).length)return;
+    const vals=Object.keys(d.rpe).filter(k=>d.ex.includes(k)).map(k=>d.rpe[k]);
+    if(!vals.length)return;
+    const avg=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*10)/10;
+    const tsRec=DB.trainSets[curKey()]&&DB.trainSets[curKey()][d.date]?DB.trainSets[curKey()][d.date]:{};
+    const setN=Object.keys(tsRec).reduce((n,k)=>n+(tsRec[k]||[]).filter(s=>s&&s.reps>0).length,0);
+    ensureMsg({key:'session-'+curKey()+'-'+d.date,type:'adjust',
+      title:'训练完成 · '+(d.title||'')+' 平均RPE '+avg,
+      body:(avg>=9?'今天练得很满（平均RPE '+avg+'）：注意睡眠与进食恢复，明天的动作参数已按各动作反馈自动微调。':avg<=7?'今天状态轻松（平均RPE '+avg+'）：已按反馈自动升档，下次同重量争取多做1-2次。':'强度合适（平均RPE '+avg+'），计划参数保持。')+' 已完成动作：'+d.ex.map(e=>EXLIB[e].name).join('、')+'；记录正式组 '+setN+' 组（重量与次数已存，下次自动带入）。',
+      ts:Date.now(),read:false});
+    updateBadge();
+  }catch(e){}
+}
+
+/* ---------- 跟练播放器（含动作动画演示） ---------- */
+const P={ex:0,set:1,step:0,left:0,mode:'ready',restLeft:0,voice:true,wl:null,timer:null,key:'',w:0,sugg:null};
+/* 动作 → 动画模板[0] + 器械[1] */
+const MOT={
+  bench:['press','bar'],incline_db:['press','db'],db_press:['press','db'],dips:['press','db'],
+  lateral:['raise','db'],fly_machine:['fly','cable'],
+  smith_bench:['press','bar'],machine_chest_press:['press','machine'],machine_shoulder_press:['press','machine'],
+  machine_lateral:['raise','machine'],cable_crossover:['fly','cable'],low_row_reverse:['row','cable'],
+  smith_squat:['squat','bar'],hack_squat:['squat','none'],leg_press:['legpress','machine'],
+  hip_thrust:['hip','none'],abductor:['adduct_out','machine'],adductor:['adduct_in','machine'],
+  pulldown_neutral:['pulldown','cable'],pulldown_wide:['pulldown','cable'],pulldown_und:['pulldown','cable'],straight_arm:['pulldown','cable'],
+  seated_row:['row','cable'],face_pull:['row','cable'],rear_delt:['row','db'],
+  db_curl:['curl','db'],hammer_curl:['curl','db'],leg_curl:['curl','db'],
+  pushdown:['pushdown','cable'],reverse_ext:['pushdown','cable'],
+  rdl:['hinge','bar'],back_ext:['hinge','none'],
+  bulgarian:['squat','none'],squat:['squat','bar'],
+  leg_ext:['extend','none'],calf:['calf','bar'],hlr:['legraise','bar'],ext_rot:['rotate','db']
+};
+/* 各步骤节奏相位：h=保持起始 / p=正向 / H=保持末端 / r=回程 */
+const EXPH={bench:'hpHr',rdl:'hpHr',squat:'hpHr',leg_curl:'prH',back_ext:'hpH',
+  smith_bench:'hpHr',smith_squat:'hpHr',hack_squat:'hpHr',leg_press:'hpHr',
+  machine_chest_press:'hpr',machine_shoulder_press:'hpr',machine_lateral:'hpr',
+  hip_thrust:'hpH',abductor:'hpH',adductor:'hpH',low_row_reverse:'hpr',cable_crossover:'hpr'};
+function phaseOf(i){const c=EXPH[P.key]||'hpr';return c[i]||'h';}
+/* 侧面(s)/正面(f)火柴人：f0=起始, f1=终点 */
+const MOTA={
+  press:{v:'s',f0:{hd:[50,13],nk:[50,25],hp:[52,56],el:[41,41],ha:[45,30],kn:[50,74],ft:[46,93]},f1:{hd:[50,13],nk:[50,25],hp:[52,56],el:[43,29],ha:[46,11],kn:[50,74],ft:[46,93]}},
+  row:{v:'s',anc:[96,52],f0:{hd:[46,30],nk:[46,34],hp:[48,62],el:[62,40],ha:[78,48],kn:[64,66],ft:[80,72]},f1:{hd:[46,30],nk:[46,34],hp:[48,62],el:[60,46],ha:[54,48],kn:[64,66],ft:[80,72]}},
+  pulldown:{v:'s',anc:[52,0],f0:{hd:[50,15],nk:[50,26],hp:[52,56],el:[42,14],ha:[45,3],kn:[50,74],ft:[46,93]},f1:{hd:[50,15],nk:[50,26],hp:[52,56],el:[40,40],ha:[38,52],kn:[50,74],ft:[46,93]}},
+  curl:{v:'s',f0:{hd:[50,14],nk:[50,25],hp:[52,56],el:[50,42],ha:[52,62],kn:[50,74],ft:[46,93]},f1:{hd:[50,14],nk:[50,25],hp:[52,56],el:[50,42],ha:[64,38],kn:[50,74],ft:[46,93]}},
+  pushdown:{v:'s',anc:[64,0],f0:{hd:[50,14],nk:[50,25],hp:[52,56],el:[48,44],ha:[62,38],kn:[50,74],ft:[46,93]},f1:{hd:[50,14],nk:[50,25],hp:[52,56],el:[48,44],ha:[48,64],kn:[50,74],ft:[46,93]}},
+  squat:{v:'s',f0:{hd:[50,14],nk:[50,25],hp:[52,54],el:[41,38],ha:[43,26],kn:[50,74],ft:[46,93]},f1:{hd:[58,30],nk:[57,40],hp:[60,72],el:[48,46],ha:[46,34],kn:[58,76],ft:[46,93]}},
+  hinge:{v:'s',f0:{hd:[50,13],nk:[50,25],hp:[52,56],el:[48,40],ha:[46,58],kn:[50,74],ft:[46,93]},f1:{hd:[80,34],nk:[74,40],hp:[52,58],el:[67,52],ha:[65,74],kn:[54,77],ft:[46,93]}},
+  raise:{v:'f',f0:{hd:[50,14],nk:[50,25],hp:[50,58],eL:[41,40],eR:[59,40],hL:[38,55],hR:[62,55],kL:[43,76],kR:[57,76],fL:[39,92],fR:[61,92]},f1:{hd:[50,14],nk:[50,25],hp:[50,58],eL:[33,42],eR:[67,42],hL:[21,40],hR:[79,40],kL:[43,76],kR:[57,76],fL:[39,92],fR:[61,92]}},
+  fly:{v:'f',f0:{hd:[50,14],nk:[50,25],hp:[50,58],eL:[36,42],eR:[64,42],hL:[24,46],hR:[76,46],kL:[43,76],kR:[57,76],fL:[39,92],fR:[61,92]},f1:{hd:[50,14],nk:[50,25],hp:[50,58],eL:[42,46],eR:[58,46],hL:[45,50],hR:[55,50],kL:[43,76],kR:[57,76],fL:[39,92],fR:[61,92]}},
+  legraise:{v:'s',anc:'bar',f0:{hd:[50,15],nk:[50,26],hp:[52,56],el:[43,20],ha:[42,9],kn:[52,74],ft:[50,91]},f1:{hd:[50,15],nk:[50,26],hp:[52,56],el:[43,20],ha:[42,9],kn:[60,64],ft:[75,54]}},
+  extend:{v:'s',f0:{hd:[44,30],nk:[44,35],hp:[46,60],el:[36,48],ha:[30,58],kn:[62,70],ft:[58,88]},f1:{hd:[44,30],nk:[44,35],hp:[46,60],el:[36,48],ha:[30,58],kn:[62,70],ft:[82,64]}},
+  calf:{v:'s',f0:{hd:[50,14],nk:[50,25],hp:[52,56],el:[41,40],ha:[43,28],kn:[50,74],ft:[46,93]},f1:{hd:[50,8],nk:[50,19],hp:[52,50],el:[41,34],ha:[43,22],kn:[50,68],ft:[46,93]}},
+  rotate:{v:'s',f0:{hd:[50,14],nk:[50,25],hp:[52,56],el:[42,46],ha:[58,40],kn:[50,74],ft:[46,93]},f1:{hd:[50,14],nk:[50,25],hp:[52,56],el:[42,46],ha:[70,50],kn:[50,74],ft:[46,93]}},
+  legpress:{v:'s',f0:{hd:[70,26],nk:[68,38],hp:[63,62],el:[75,53],ha:[57,50],kn:[46,62],ft:[31,63]},f1:{hd:[70,26],nk:[68,38],hp:[63,62],el:[75,53],ha:[57,50],kn:[39,66],ft:[15,70]}},
+  hip:{v:'s',f0:{hd:[20,50],nk:[28,58],hp:[44,62],el:[33,52],ha:[37,56],kn:[55,74],ft:[46,90]},f1:{hd:[20,40],nk:[29,47],hp:[44,48],el:[33,38],ha:[38,37],kn:[57,67],ft:[46,90]}},
+  adduct_out:{v:'f',f0:{hd:[50,12],nk:[50,24],hp:[50,58],eL:[42,40],eR:[58,40],hL:[40,56],hR:[60,56],kL:[45,76],kR:[55,76],fL:[43,92],fR:[57,92]},f1:{hd:[50,12],nk:[50,24],hp:[50,58],eL:[42,40],eR:[58,40],hL:[40,56],hR:[60,56],kL:[34,74],kR:[66,74],fL:[30,93],fR:[70,93]}},
+  adduct_in:{v:'f',f0:{hd:[50,12],nk:[50,24],hp:[50,58],eL:[42,40],eR:[58,40],hL:[40,56],hR:[60,56],kL:[34,74],kR:[66,74],fL:[30,93],fR:[70,93]},f1:{hd:[50,12],nk:[50,24],hp:[50,58],eL:[42,40],eR:[58,40],hL:[40,56],hR:[60,56],kL:[45,76],kR:[55,76],fL:[43,92],fR:[57,92]}}
+};
+function poseLerp(M,k){
+  const sm=t=>t*t*(3-2*t);const e=sm(Math.max(0,Math.min(1,k)));
+  const L=(a,b)=>[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e];
+  const o={};Object.keys(M.f0).forEach(key=>{o[key]=L(M.f0[key],M.f1[key]);});return o;
+}
+/* 高性能渲染：SVG 节点一次创建、每帧仅更新属性（告别 innerHTML 重建卡顿） */
+const ANIM={sig:'',N:null};
+function mkN(t,cls,attrs){
+  const NS=svgNS();
+  const el=document.createElementNS(NS,t);
+  if(cls)el.setAttribute('class',cls);
+  if(attrs)for(const k2 in attrs)el.setAttribute(k2,attrs[k2]);
+  $('pAnim').appendChild(el);
+  return el;
+}
+function svgNS(){return 'http://www.w3.org/2000/svg';}
+function ensureNodes(mo){
+  const M=MOTA[mo];if(!M)return null;
+  const eq=MOT[P.key]?MOT[P.key][1]:'none';
+  const sig=mo+'|'+eq+'|'+M.v;
+  if(ANIM.sig===sig&&ANIM.N)return ANIM.N;
+  const sv=$('pAnim');sv.innerHTML='';ANIM.sig=sig;
+  const N={};
+  mkN('line','gnd',{x1:12,y1:94.5,x2:88,y2:94.5});
+  N.head=mkN('circle','hd',{r:6.2});
+  if(M.v==='s'){
+    N.L=[mkN('line','ln'),mkN('line','ln'),mkN('line','ln'),mkN('line','ln'),mkN('line','ln')];
+    N.J=[mkN('circle','jt',{r:1.4}),mkN('circle','jt',{r:1.4}),mkN('circle','jt',{r:1.4}),mkN('circle','jt',{r:1.4})];
+    if(M.anc==='bar'){N.fixedBar=mkN('line','eq',{x1:32,y1:5,x2:68,y2:5});}
+    if(eq==='bar'){N.eqBar=mkN('line','eq');N.eqR1=mkN('rect','',{width:4.6,height:6.8,rx:1.6,fill:'#7fb4ff'});N.eqR2=mkN('rect','',{width:4.6,height:6.8,rx:1.6,fill:'#7fb4ff'});}
+    else if(eq==='db'){N.eq1=mkN('line','eq');}
+    else if(eq==='machine'){N.eq1=mkN('circle','jt',{r:2.6,fill:'none',stroke:'#7fb4ff','stroke-width':'1.8'});}
+    else if(eq==='cable'&&M.anc&&M.anc!=='bar'){N.cbl=mkN('line','cbl');N.cjt=mkN('circle','jt',{r:1.6});}
+    if(mo==='legpress'){N.plate=mkN('rect','',{width:6.8,height:14,rx:2,fill:'none',stroke:'#7fb4ff','stroke-width':'2'});}
+  }else{
+    N.L=[mkN('line','ln'),mkN('line','ln'),mkN('line','ln'),mkN('line','ln'),mkN('line','ln'),mkN('line','ln'),mkN('line','ln'),mkN('line','ln'),mkN('line','ln')];
+    if(eq==='db'){N.e1=mkN('line','eq');N.e2=mkN('line','eq');}
+    else if(eq==='machine'){N.e1=mkN('circle','jt',{r:2.4,fill:'none',stroke:'#7fb4ff','stroke-width':'1.8'});N.e2=mkN('circle','jt',{r:2.4,fill:'none',stroke:'#7fb4ff','stroke-width':'1.8'});}
+    else if(eq==='cable'){N.c1=mkN('line','cbl');N.c2=mkN('line','cbl');}
+  }
+  ANIM.N=N;
+  return N;
+}
+function setLn(el,a,b){el.setAttribute('x1',a[0]);el.setAttribute('y1',a[1]);el.setAttribute('x2',b[0]);el.setAttribute('y2',b[1]);}
+function drawMotion(mo,k){
+  const M=MOTA[mo];if(!M)return;
+  const N=ensureNodes(mo);if(!N)return;
+  const q=poseLerp(M,k);
+  const eq=MOT[P.key]?MOT[P.key][1]:'none';
+  N.head.setAttribute('cx',q.hd[0]);N.head.setAttribute('cy',q.hd[1]);
+  if(M.v==='s'){
+    setLn(N.L[0],q.nk,q.hp);setLn(N.L[1],q.nk,q.el);setLn(N.L[2],q.el,q.ha);
+    setLn(N.L[3],q.hp,q.kn);setLn(N.L[4],q.kn,q.ft);
+    [q.nk,q.hp,q.el,q.kn].forEach((j,i)=>{N.J[i].setAttribute('cx',j[0]);N.J[i].setAttribute('cy',j[1]);});
+    const H=q.ha;
+    if(eq==='bar'){
+      setLn(N.eqBar,[H[0]-14,H[1]],[H[0]+14,H[1]]);
+      N.eqR1.setAttribute('x',H[0]-17.5);N.eqR1.setAttribute('y',H[1]-3.4);
+      N.eqR2.setAttribute('x',H[0]+12.9);N.eqR2.setAttribute('y',H[1]-3.4);
+    }else if(eq==='db'){setLn(N.eq1,[H[0],H[1]-5.5],[H[0],H[1]+5.5]);}
+    else if(eq==='machine'){N.eq1.setAttribute('cx',H[0]);N.eq1.setAttribute('cy',H[1]);}
+    else if(eq==='cable'&&M.anc&&M.anc!=='bar'){setLn(N.cbl,H,M.anc);N.cjt.setAttribute('cx',H[0]);N.cjt.setAttribute('cy',H[1]);}
+    if(mo==='legpress'&&N.plate){N.plate.setAttribute('x',q.ft[0]-3.4);N.plate.setAttribute('y',q.ft[1]-7);}
+  }else{
+    setLn(N.L[0],q.nk,q.hp);
+    setLn(N.L[1],q.nk,q.eL);setLn(N.L[2],q.eL,q.hL);
+    setLn(N.L[3],q.nk,q.eR);setLn(N.L[4],q.eR,q.hR);
+    setLn(N.L[5],q.hp,q.kL);setLn(N.L[6],q.kL,q.fL);
+    setLn(N.L[7],q.hp,q.kR);setLn(N.L[8],q.kR,q.fR);
+    if(eq==='db'){
+      setLn(N.e1,[q.hL[0],q.hL[1]-5.5],[q.hL[0],q.hL[1]+5.5]);
+      setLn(N.e2,[q.hR[0],q.hR[1]-5.5],[q.hR[0],q.hR[1]+5.5]);
+    }else if(eq==='machine'){
+      N.e1.setAttribute('cx',q.hL[0]);N.e1.setAttribute('cy',q.hL[1]);
+      N.e2.setAttribute('cx',q.hR[0]);N.e2.setAttribute('cy',q.hR[1]);
+    }else if(eq==='cable'){
+      setLn(N.c1,q.hL,[2,14]);setLn(N.c2,q.hR,[98,14]);
+    }
+  }
+}
+const PAnim={raf:0,t0:0,step:-1};
+function stopAnim(){if(PAnim.raf)cancelAnimationFrame(PAnim.raf);PAnim.raf=0;}
+function startAnim(){
+  if(PAnim.raf)return; // 常驻循环：每帧实时读 P.key/P.phase，避免每秒重启掉帧
+  function kNow(){
+    // 毫秒级连续插值：以相位起始时间戳推算已过比例（phaseLeft 整秒只做显示）
+    const ph=REP_PHASES[P.phase]||REP_PHASES[0];
+    const el=(performance.now()-(P.phT0||performance.now()))/1000;
+    const e=Math.max(0,Math.min(1,el/ph.t));
+    if(P.phase===0)return e;
+    if(P.phase===1)return 1;
+    return 1-e;
+  }
+  function frame(){
+    if(P.mode!=='rep'){PAnim.raf=0;return;}
+    const mo=MOT[P.key]?MOT[P.key][0]:'press';
+    drawMotion(mo,kNow());
+    PAnim.raf=requestAnimationFrame(frame);
+  }
+  PAnim.raf=requestAnimationFrame(frame);
+}
+function drawStatic(mo){drawMotion(mo,0);}
 function curDay(){const i=view.day!==null&&view.day!==undefined?view.day:todayIdx();return i!==null?planOf().days[i]:null;}
 function openPlayer(i){
-  const d=curDay();if(!d||!d.ex[i]){toast('先选一个训练日');return;}
-  P.ex=i;P.set=1;P.step=0;P.mode='ready';P.left=0;
+  let d=curDay();
+  if(!d){ensureWeek();d=curDay();}
+  if(!d||!d.ex||!d.ex[i]){toast('先选一个训练日');return;}
+  P.ex=i;P.set=1;P.step=0;P.mode='ready';P.left=0;P.rep=1;P.phase=0;P.phaseLeft=0;P.setLeft=0;PAnim.step=-1;
+  /* v1.0：上次该动作的重量自动带入 + 渐进超负荷建议（上次数据带入 C04/D02） */
+  const k=d.ex[i];
+  /* v1.2：今天已完成组数 → 从下一组继续；全部完成 → 直接看成绩（同组重做会覆盖该组记录） */
+  const doneN=d.done[k]||0;
+  P.set=Math.min(doneN+1,adjEx(k).sets);
+  if(doneN>=adjEx(k).sets)P.mode='alldone';
+  const lp=lastPerf(k);
+  P.w=(lp&&lp.sets.length&&lp.sets[lp.sets.length-1].w)?lp.sets[lp.sets.length-1].w:0;
+  P.sugg=suggestNext(k);
   $('player').classList.add('on');document.body.style.overflow='hidden';keepAwake(true);renderPlayer();
 }
-function openPlayerFromToday(){const i=todayIdx();view.day=i;go('train');const d=curDay();if(!d.focus){toast('今天是休息日：'+d.cardio);return;}openPlayer(0);}
+function adjW(d){
+  P.w=Math.max(0,Math.round((P.w+d)*2)/2);   // 2.5kg 步进；0=自重/不记
+  buzz(8);renderPlayer();
+}
+/* ---------- 动作替换（v1.1 · P1-1）：同肌群候选，按大类筛选；历史记录不动，只改今天这版 ---------- */
+function muGroup(k){
+  const mu=(EXLIB[k]&&EXLIB[k].mu)||'';
+  if(/胸/.test(mu))return 'chest';
+  if(/背|斜方|菱形/.test(mu))return 'back';
+  if(/三角肌|肩/.test(mu))return 'shoulder';
+  if(/肱二/.test(mu))return 'biceps';
+  if(/肱三|三头/.test(mu))return 'triceps';
+  if(/腘绳|股四|臀|小腿|腿/.test(mu))return 'leg';
+  if(/腹|核心|竖脊/.test(mu))return 'core';
+  return 'other';
+}
+function openSwapInPlayer(){if($('player').classList.contains('on'))openExSwap(P.ex);}
+function openExSwap(ei){
+  const d=curDay();
+  if(!d||!d.ex[ei]){toast('先选一个训练日');return;}
+  const old=d.ex[ei];
+  const g=muGroup(old);
+  const cands=Object.keys(EXLIB).filter(k=>k!==old&&d.ex.indexOf(k)<0&&muGroup(k)===g);
+  cands.sort((a,b)=>((EXLIB[b].mu===EXLIB[old].mu)?1:0)-((EXLIB[a].mu===EXLIB[old].mu)?1:0));
+  $('sheet').innerHTML=`<h3>换动作 · ${d.title}</h3>
+    <div class="sub2">当前第 ${ei+1} 个：<b style="color:var(--ink)">${EXLIB[old].name}</b>（${EXLIB[old].mu}）<br>下面都是${MUGROUP_N[g]}类同肌群动作；换完从 0 组记起，历史记录不受影响。</div>
+    ${cands.map(k=>`<div class="li" style="cursor:pointer" onclick="doSwap(${ei},'${k}')">
+      <div class="n"><b>${EXLIB[k].name}</b><span>${EXLIB[k].sets} 组 × ${EXLIB[k].reps} · ${EXLIB[k].mu}</span></div>
+      <div class="k" style="color:var(--pri)">换这个 ›</div></div>`).join('')||'<div class="note">今天已经没有同类可换的动作了。</div>'}
+    <button class="btn wide ghost" style="margin-top:12px" onclick="closeSheet()">不换了</button>`;
+  openSheet();
+}
+function doSwap(ei,k){
+  const d=curDay();
+  if(!d||!d.ex[ei]||!EXLIB[k])return;
+  const old=d.ex[ei];
+  d.ex[ei]=k;
+  if(!(k in d.done))d.done[k]=0;
+  save();closeSheet();
+  if($('player').classList.contains('on')){
+    P.ex=ei;P.set=1;P.mode='ready';P.rep=1;P.phase=0;P.phaseLeft=0;P.setLeft=0;PAnim.step=-1;window.__stepSig=null;
+    const lp=lastPerf(k);
+    P.w=(lp&&lp.sets.length&&lp.sets[lp.sets.length-1].w)?lp.sets[lp.sets.length-1].w:0;
+    P.sugg=suggestNext(k);
+    renderPlayer();
+  }else{
+    renderTrain();
+  }
+  toast('已换成 '+EXLIB[k].name+'（今天从 0 组记起）');
+}
+function openPlayerFromToday(){
+  if(!planOf())ensureWeek();
+  const i=todayIdx();
+  if(i===null){toast('本周还没有计划，先生成');return;}
+  view.day=i;go('train');
+  const d=curDay();
+  if(!d||!d.focus){toast('今天是休息日：'+d.cardio);return;}
+  openPlayer(0);
+}
 function closePlayer(){
+  sessionSummary();
+  stopAnim();
   clearInterval(P.timer);P.timer=null;$('player').classList.remove('on');$('player').classList.remove('restMode');
   document.body.style.overflow='';keepAwake(false);
   if(window.speechSynthesis)window.speechSynthesis.cancel();
@@ -997,47 +3000,115 @@ function keepAwake(on){try{
 }catch(e){}}
 function toggleVoice(){P.voice=!P.voice;$('pVoice').textContent=P.voice?'语音开':'语音关';}
 function say(t){if(!P.voice||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=1.05;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}catch(e){}}
-function exOf(){const d=curDay();return EXLIB[d.ex[P.ex]];}
+function exOf(){const k=curDay().ex[P.ex];P.key=k;return adjEx(k);}
+/* ---------- 逐次跟练节奏引擎（Keep/训记式）：每次=离心3s+底部1s+向心2s，组内倒计时环 ---------- */
+const REP_PHASES=[{n:'离心',t:3},{n:'底部',t:1},{n:'向心',t:2}];
+const REP_T=REP_PHASES.reduce((s,x)=>s+x.t,0);
+function repsHigh(ex){const m=String(ex.reps).match(/(\d+)-(\d+)/);if(m)return +m[2];const m1=String(ex.reps).match(/^(\d+)/);return m1?+m1[1]:10;}
+function exEst(ex){return ex.sets*(repsHigh(ex)*REP_T+ex.rest)+2;}
+function estMin(day){if(!day||!day.focus)return 0;const t=day.ex.reduce((s,k)=>s+exEst(adjEx(k)),0)+8*60;return Math.round(t/60);}
+/* markDone/completeSet：组完成时同时写 done 计数与组级明细（重量+实际次数） */
 function renderPlayer(){
   const ex=exOf();
-  $('pName').textContent=ex.name;
-  $('pSteps').innerHTML=ex.steps.map((s,i)=>`<div class="pStep ${i<P.step||P.mode==='alldone'?'done':''}" id="pst${i}"><i></i></div>`).join('');
+  $('pName').innerHTML=esc(ex.name)+' <small style="color:#7f9cc0;font-weight:400;font-size:11px">换 ⇄</small>';
+  const N=repsHigh(ex);
+  // 步骤条签名缓存：仅 rep 变化时重建 DOM，避免每秒重排卡顿
+  const showN=Math.min(N,12);
+  const sig=P.mode+'|'+P.rep+'|'+N;
+  if(window.__stepSig!==sig){
+    window.__stepSig=sig;
+    const stepHTML=(P.mode==='rep')?Array.from({length:showN},(_,i)=>{
+      const repIdx=Math.round(i*(N-1)/(showN-1))+1;
+      const cls=P.rep>repIdx?'pStep done':(P.rep===repIdx?'pStep cur':'pStep');
+      return `<div class="${cls}"></div>`;
+    }).join(''):'';
+    $('pSteps').innerHTML=stepHTML+((P.mode==='rep')?`<div class="pRepCount" style="position:static;width:100%">第 ${Math.min(P.rep,N)} / ${N} 次</div>`:'');
+  }
   $('pReps').textContent=ex.reps;
   $('pCue').textContent='要点：'+ex.cue;
-  const en=$('pDone').disabled;
+  /* v1.0：重量行（上次带入 + 实时改）与上次表现 */
+  const lp=lastPerf(P.key);
+  const tp=todayPerf(P.key);
+  $('pW').textContent=P.w>0?P.w:'自重';
+  $('pLast').innerHTML=
+    (lp&&lp.sets.length
+      ?('上次 '+(lp.sets[lp.sets.length-1].w>0?lp.sets[lp.sets.length-1].w+'kg':'自重')+'×'+lp.sets.map(s=>s.reps).join('/')+'（'+lp.date.slice(5).replace('-','/')+'）')
+      :(tp?'上次 —（今天首次）':'首次练这个动作'))
+    +'<br>'+(tp
+      ?('<span style="color:#9fd0b4">本次 '+(tp.w>0?tp.w+'kg':'自重')+'×'+tp.reps.join('/')+'（'+tp.n+'/'+ex.sets+'组）</span>')
+      :('<span style="color:#5d7189">本次 还没开始</span>'));
   if(P.mode==='ready'){
-    $('pStepBig').textContent=ex.steps[0].n;$('pStepDesc').textContent=ex.steps[0].d;
-    $('pTimer').textContent=ex.steps[0].t+'s';$('pSet').textContent='第 1 / '+ex.sets+' 组';
-    $('pDone').textContent='开始';$('pDone').disabled=false;$('pSkip').textContent='下一动作';
-  }else if(P.mode==='step'){
-    const s=ex.steps[P.step];
-    $('pStepBig').textContent=s.n;$('pStepDesc').textContent=s.d;$('pTimer').textContent=Math.max(P.left,0)+'s';
-    $('pSet').textContent='第 '+P.set+' / '+ex.sets+' 组';$('pDone').textContent='完成本组';$('pDone').disabled=false;$('pSkip').textContent='下一动作';
-    const bar=document.querySelector('#pst'+P.step+' i');if(bar)bar.style.width=((s.t-P.left)/s.t*100)+'%';
-  }else if(P.mode==='setdone'){
-    $('pStepBig').textContent='本组完成';$('pStepDesc').textContent='点「完成本组」进入休息';$('pTimer').textContent='✓';
-    $('pDone').textContent='完成本组';$('pDone').disabled=false;$('pSkip').textContent='下一动作';
+    $('pWRow').style.display='flex';
+    $('pStepBig').textContent='准备开始';
+    $('pStepDesc').innerHTML='每组 '+N+' 次 · 单次节奏：离心 3 秒 → 底部 1 秒 → 向心 2 秒 · 记得先做热身<br><span style="color:#7fd0a8">本次参考：'+(P.sugg?P.sugg.txt:'按上次数据来')+'；重量用 −/＋ 调整后开练</span>';
+    $('pTimer').textContent='—';$('pSet').textContent='第 '+P.set+' / '+ex.sets+' 组 · 本组约 '+(2+N*6)+' 秒';
+    $('pDone').textContent='开始第 '+P.set+' 组';$('pDone').disabled=false;$('pSkip').textContent='下一个动作';
+    $('pRingWrap').style.display='none';
+    stopAnim();$('player').classList.remove('playing');drawStatic(MOT[P.key]?MOT[P.key][0]:'press');
+  }else if(P.mode==='rep'){
+    $('pWRow').style.display='flex';
+    const ph=REP_PHASES[P.phase];
+    $('pStepBig').textContent='第 '+Math.min(P.rep,N)+' / '+N+' 次 · '+ph.n;
+    $('pStepDesc').textContent=ph.n==='离心'?'3 秒慢放，感受目标肌拉长':(ph.n==='底部'?'保持张力不停顿':'发力 2 秒回到起始');
+    $('pTimer').textContent=ph.n+' '+Math.max(P.phaseLeft,0)+'s';
+    $('pSet').textContent='第 '+P.set+' / '+ex.sets+' 组';
+    $('pDone').textContent='完成本组';$('pDone').disabled=false;$('pSkip').textContent='跳过休息';
+    // 倒计时环
+    const left=Math.max(0,P.setLeft);
+    $('pRingWrap').style.display='block';
+    $('pRingNum').textContent=Math.ceil(left/60)>=1?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):left;
+    const T=2+N*REP_T;
+    $('pRingArc').style.strokeDashoffset=String(175.9*(1-left/T));
+    $('player').classList.add('playing');
+    startAnim();
   }else if(P.mode==='rest'){
+    $('pWRow').style.display='flex';          // 组歇时可顺手调重量
+    stopAnim();$('player').classList.remove('playing');drawStatic(MOT[P.key]?MOT[P.key][0]:'press');
+    $('pRingWrap').style.display='none';
     $('pStepBig').textContent=Math.max(P.restLeft,0)+'';
-    $('pStepDesc').textContent='组间休息 · 呼吸放松，能完成下一组就是对的组歇';
-    $('pTimer').textContent='休息';$('pSet').textContent='休息中';$('pDone').textContent='休息中…';$('pDone').disabled=true;$('pSkip').textContent='跳过休息';
-  }else{
-    $('pStepBig').textContent='动作完成';$('pStepDesc').textContent='已完成 '+ex.sets+' 组';$('pTimer').textContent='✓';
+    $('pStepDesc').textContent='组间休息 · 下组还有 '+ex.rest+' 秒准备 · 能完成下一组就是对的组歇';
+    $('pTimer').textContent='休息';$('pSet').textContent='休息中 · 第 '+(P.set+1)+' / '+ex.sets+' 组待开始';
+    $('pDone').textContent='休息中…';$('pDone').disabled=true;$('pSkip').textContent='跳过休息';
+  }else if(P.mode==='alldone'){
+    $('pWRow').style.display='none';
+    stopAnim();$('player').classList.remove('playing');drawStatic(MOT[P.key]?MOT[P.key][0]:'press');
+    $('pRingWrap').style.display='none';
+    P.sugg=suggestNext(P.key);   // 按刚完成的组级记录算下次建议（只提示不改计划）
+    const recSets=(setsOfArr(curDay()?curDay().date:'',P.key)||[]).filter(Boolean);
+    $('pStepBig').textContent='动作完成';
+    $('pStepDesc').innerHTML='已记录 '+(recSets.length||ex.sets)+' 组 · 重量 '+(P.w>0?P.w+'kg':'自重')+' · 次数 '+(recSets.length?recSets.map(s=>s.reps).join('/'):(ex.sets*N))+
+      '<br><span style="color:#7fd0a8">下次建议：'+P.sugg.txt+'</span>';
+    $('pTimer').textContent='✓';
     $('pDone').textContent='下一个动作';$('pDone').disabled=false;$('pSkip').textContent='返回计划';
+    const d=curDay();const rec=d&&d.rpe?d.rpe[P.key]:null;
+    const opts=[[6,'轻松·6'],[7,'可控·7'],[8,'吃力·8'],[9,'力竭前·9'],[10,'力竭·10']];
+    $('pRpe').style.display='flex';
+    $('pRpe').innerHTML=`<span class="lbl">${rec!==null?('已完成 RPE 反馈：'+rec+'（可点改）'):'这个动作感觉如何？记录 RPE，自动调整下次训练'}${ex.adjNote?' · 当前'+ex.adjNote:''}</span>`+
+      opts.map(o=>`<button class="${rec===o[0]?'on':''}" onclick="recordRpe(${o[0]})">${o[1]}</button>`).join('');
+    return;
   }
+  $('pRpe').style.display='none';
+}
+function startSet(){
+  const ex=exOf();const N=repsHigh(ex);
+  P.mode='rep';P.rep=1;P.phase=0;P.phaseLeft=REP_PHASES[0].t;
+  P.setLeft=2+N*REP_T; // 整组预估时长（含2s准备）
+  P.phT0=performance.now();P.setT0=performance.now();
+  say('第 '+P.set+' 组，'+N+' 次');
+  startTick();renderPlayer();
 }
 function primaryAction(){
-  const d=curDay(),ex=exOf();
-  if(P.mode==='ready'){P.mode='step';P.step=0;P.left=ex.steps[0].t;say('第 1 组，'+ex.reps);startTick();renderPlayer();return;}
-  if(P.mode==='step'||P.mode==='setdone'){
-    d.done[d.ex[P.ex]]=Math.max(d.done[d.ex[P.ex]]||0,P.set);save();buzz([18,40,18]);
+  const d=curDay(),ex=exOf();const N=repsHigh(ex);
+  if(P.mode==='ready'){startSet();return;}
+  if(P.mode==='rep'){ // 提前完成本组（实际次数=已做满的次数）
+    completeSet(Math.max(1,(P.rep||1)-1));buzz([18,40,18]);
     if(P.set<ex.sets){P.mode='rest';P.restLeft=ex.rest;$('player').classList.add('restMode');say('休息 '+ex.rest+' 秒');}
     else{P.mode='alldone';$('player').classList.remove('restMode');say('动作完成');}
     renderPlayer();return;
   }
   if(P.mode==='alldone'){
-    const dd=d.ex;
-    if(P.ex<dd.length-1){openPlayer(P.ex+1);}else{closePlayer();toast('今日训练全部完成，记得练后 30 分钟内进食');}
+    if(P.ex<d.ex.length-1){openPlayer(P.ex+1);}
+    else{closePlayer();toast('今日训练全部完成，记得练后 30 分钟内进食');}
   }
 }
 function skipAction(){
@@ -1046,18 +3117,28 @@ function skipAction(){
   if(P.ex<d.ex.length-1){openPlayer(P.ex+1);}else{closePlayer();}
 }
 function endRest(){
-  const ex=exOf();P.set++;P.step=0;P.left=ex.steps[0].t;P.mode='step';
+  const ex=exOf();
+  P.set++;
   $('player').classList.remove('restMode');$('pDone').disabled=false;buzz(30);
-  say('第 '+P.set+' 组，'+ex.reps);renderPlayer();
+  startSet();
 }
 function startTick(){
   clearInterval(P.timer);
   P.timer=setInterval(()=>{
-    if(P.mode==='step'){
-      P.left--;
-      if(P.left<=0){const ex=exOf();
-        if(P.step<ex.steps.length-1){P.step++;P.left=ex.steps[P.step].t;buzz(12);}
-        else{P.mode='setdone';}
+    if(P.mode==='rep'){
+      P.phaseLeft--;P.setLeft--;
+      if(P.phaseLeft<=0){
+        if(P.phase<REP_PHASES.length-1){P.phase++;P.phaseLeft=REP_PHASES[P.phase].t;P.phT0=performance.now();buzz(10);}
+        else{ // 本次完成，进入下一次
+          const ex=exOf();const N=repsHigh(ex);
+          if(P.rep<N){P.rep++;P.phase=0;P.phaseLeft=REP_PHASES[0].t;P.phT0=performance.now();buzz(18);
+            if(N-P.rep<3)say(String(P.rep));}
+          else{ // 本组次数做完 → 自动记组并进休息
+            completeSet(N);buzz([18,40,18]);P.mode='setdone';
+            if(P.set<ex.sets){P.mode='rest';P.restLeft=ex.rest;$('player').classList.add('restMode');say('本组完成，休息 '+ex.rest+' 秒');}
+            else{P.mode='alldone';$('player').classList.remove('restMode');say('动作完成');}
+          }
+        }
       }
       renderPlayer();
     }else if(P.mode==='rest'){
@@ -1071,69 +3152,121 @@ function searchVideo(src){
   const url=src==='dy'?('https://www.douyin.com/search/'+kw):('https://search.bilibili.com/all?keyword='+kw);
   window.open(url,'_blank');
 }
+/* ---------- 动作要点详情（v1.1 · P1-6）：分步/呼吸/常见错误 + 外链教学 ---------- */
+function openExDetail(k){
+  let key=k;
+  if(!key){key=($('player')&&$('player').classList.contains('on')&&curDay())?curDay().ex[P.ex]:null;}
+  if(!key||!EXLIB[key]){toast('先选一个动作');return;}
+  const ex=EXLIB[key];
+  const steps=(ex.steps||[]).map((st,i)=>`<div class="li"><div class="n"><b>${i+1}. ${st.n} <span style="font-weight:400;font-size:11px;color:var(--sub)">约 ${st.t} 秒</span></b><span>${st.d}</span></div></div>`).join('');
+  $('sheet').innerHTML=`<h3>${ex.name}</h3>
+    <div class="sub2">${ex.mu} · ${ex.sets} 组 × ${ex.reps} · 组歇 ${ex.rest} 秒</div>
+    <div class="note" style="margin:10px 0;line-height:1.8"><b>口播要点：</b>${ex.cue}</div>
+    ${steps?`<div class="muted" style="margin:4px 0 2px">动作分解（跟练按这个节奏走）</div>${steps}`:''}
+    <div class="note" style="margin-top:10px"><b>呼吸：</b>离心吸气、向心呼气，腹压全程不松；大重量主项只在黏滞点前短暂憋气，过点立即换气。</div>
+    <div class="note" style="margin-top:6px"><b>常见错误：</b>重量优先于质量、借力甩幅度、离心太快——先把 3 秒离心做满，再加重量。</div>
+    <div class="row" style="gap:8px;margin-top:12px">
+      <button class="btn line" style="flex:1" onclick="searchVideoEx('dy','${key}')">抖音搜跟练</button>
+      <button class="btn line" style="flex:1" onclick="searchVideoEx('bili','${key}')">B站搜讲解</button>
+    </div>
+    <button class="btn wide" style="margin-top:10px" onclick="closeSheet()">知道了</button>`;
+  openSheet();
+}
+function searchVideoEx(src,key){
+  const ex=EXLIB[key];if(!ex)return;
+  const kw=encodeURIComponent(ex.name+' 谭成义');
+  const url=src==='dy'?('https://www.douyin.com/search/'+kw):('https://search.bilibili.com/all?keyword='+kw);
+  window.open(url,'_blank');
+}
 
 /* ---------- 首次配置 ---------- */
-function personForm(pid){
-  const def=pid==='him'?{name:'他',sex:'m',height:175,weight:68,age:28,goal:'muscle',split:3,trainDays:4}
-                       :{name:'她',sex:'f',height:155,weight:50,age:28,goal:'fat',split:3,trainDays:3};
-  return `
-    <div class="fld"><label>称呼</label><input id="ob_${pid}_name" value="${def.name}"></div>
-    <div class="fld"><label>目标</label><div class="seg" id="ob_${pid}_goal">
-      <button class="${def.goal==='fat'?'on':''}" onclick="obSeg('${pid}','goal','fat')">减脂</button>
-      <button class="${def.goal==='muscle'?'on':''}" onclick="obSeg('${pid}','goal','muscle')">增肌</button></div></div>
-    <div class="fld"><label>身高cm</label><input id="ob_${pid}_h" type="number" value="${def.height}"></div>
-    <div class="fld"><label>体重kg</label><input id="ob_${pid}_w" type="number" step="0.1" value="${def.weight}"></div>
-    <div class="fld"><label>年龄</label><input id="ob_${pid}_age" type="number" value="${def.age}"></div>
-    <div class="fld"><label>训练方案</label><div class="seg" id="ob_${pid}_split">
-      <button class="${def.split===3?'on':''}" onclick="obSeg('${pid}','split','3')">三分化</button>
-      <button class="${def.split===5?'on':''}" onclick="obSeg('${pid}','split','5')">五分化</button></div></div>
-    <div class="fld full"><label>每周训练天数</label><div class="seg" id="ob_${pid}_days">
-      ${[3,4,5].map(n=>`<button class="${def.trainDays==n?'on':''}" data-n="${n}" onclick="obSeg('${pid}','days','${n}')">${n} 天</button>`).join('')}</div></div>`;
-}
-function obSeg(pid,f,v){
-  const box=$('ob_'+pid+'_'+f);
-  box.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
-  const map={fat:'减脂',muscle:'增肌'};const val=map[v]||v;
-  [...box.querySelectorAll('button')].forEach(b=>{
-    if(f==='days'){if(b.dataset.n===v)b.classList.add('on');}
-    else if(b.textContent===val||(f==='split'&&((v==='3'&&b.textContent==='三分化')||(v==='5'&&b.textContent==='五分化'))))b.classList.add('on');
-  });
+/* 首次配置：单人 · 分两步 · 各自设备各自填写 */
+let OB={step:0,sex:'m',goal:'fat',split:3,trainDays:3};
+function obSeg(id,v){
+  $(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===String(v)));
+  const f={ob_days:'trainDays'}[id]||id.replace('ob_','');
+  OB[f]=v;
 }
 function showOnboard(){
-  $('obHim').innerHTML=personForm('him');
-  $('obHer').innerHTML=personForm('her');
-  const seedF=['chicken','egg','beef','rice','oat','bread','broccoli','tomato','banana','milk','yogurt','nuts','sweetpotato','pasta','shrimp','spinach','potato','oliveoil'];
-  $('obFridge').innerHTML=seedF.map(k=>`<span class="tag">${FOODS[k].n}</span>`).join('');
+  OB={step:0,sex:'m',goal:'fat',split:3,trainDays:3};
   $('onboard').style.display='block';
+  renderOb();
+}
+function renderOb(){
+  const B=$('obBody');
+  if(OB.step===0){
+    B.innerHTML=`
+    <div class="card">
+      <div class="ptitle">第 1 步 · 你的基本信息</div>
+      <div class="fgrid">
+        <div class="fld"><label>怎么称呼你</label><input id="ob_name" placeholder="例如：阿俊" maxlength="8"></div>
+        <div class="fld"><label>性别</label><div class="seg" id="ob_sex">
+          <button data-v="m" class="on" onclick="obSeg('ob_sex','m')">男</button>
+          <button data-v="f" onclick="obSeg('ob_sex','f')">女</button></div></div>
+        <div class="fld"><label>身高 cm</label><input id="ob_h" type="number" inputmode="numeric" placeholder="175"></div>
+        <div class="fld"><label>体重 kg</label><input id="ob_w" type="number" step="0.1" inputmode="decimal" placeholder="68"></div>
+        <div class="fld"><label>年龄</label><input id="ob_age" type="number" inputmode="numeric" placeholder="28"></div>
+        <div class="fld"><label>训练经验</label><div class="seg" id="ob_exp">
+          <button data-v="0.5" onclick="obSeg('ob_exp','0.5')">半年内</button>
+          <button data-v="1" class="on" onclick="obSeg('ob_exp','1')">1年</button>
+          <button data-v="3" onclick="obSeg('ob_exp','3')">3年+</button></div></div>
+      </div>
+      <button class="btn wide" style="margin-top:14px" onclick="obNext()">下一步</button>
+      <div class="note" style="margin-top:10px">宏量、BMR 都按这些数字算，之后随时可以在「我的」里改。</div>
+    </div>`;
+  }else{
+    B.innerHTML=`
+    <div class="card">
+      <div class="ptitle">第 2 步 · 你的目标与方案</div>
+      <div class="fgrid">
+        <div class="fld full"><label>当前目标</label><div class="seg" id="ob_goal">
+          <button data-v="fat" class="${OB.goal==='fat'?'on':''}" onclick="obSeg('ob_goal','fat')">减脂</button>
+          <button data-v="muscle" class="${OB.goal==='muscle'?'on':''}" onclick="obSeg('ob_goal','muscle')">增肌</button></div></div>
+        <div class="fld full"><label>训练方案（1 年经验推荐三分化）</label><div class="seg" id="ob_split">
+          <button data-v="3" class="${OB.split===3?'on':''}" onclick="obSeg('ob_split','3')">三分化 推/拉/腿</button>
+          <button data-v="5" class="${OB.split===5?'on':''}" onclick="obSeg('ob_split','5')">五分化 胸背肩臂腿</button></div></div>
+        <div class="fld full"><label>每周训练几天</label><div class="seg" id="ob_days">
+          <button data-v="3" class="${OB.trainDays===3?'on':''}" onclick="obSeg('ob_days','3')">3 天</button>
+          <button data-v="4" class="${OB.trainDays===4?'on':''}" onclick="obSeg('ob_days','4')">4 天</button>
+          <button data-v="5" class="${OB.trainDays===5?'on':''}" onclick="obSeg('ob_days','5')">5 天</button></div></div>
+      </div>
+      <button class="btn wide" style="margin-top:14px" onclick="finishOnboard()">生成我的本周计划</button>
+      <div class="note" style="margin-top:10px">减脂按查表法锚定宏量（有 1200kcal 地板）；增肌按 TDEE+250 盈余；碳水循环自动对齐训练日。</div>
+      <div style="margin-top:6px"><span class="more" style="color:var(--pri);cursor:pointer;font-size:12px" onclick="OB.step=0;renderOb()">← 返回上一步</span></div>
+    </div>`;
+  }
+}
+function obNext(){
+  const h=parseFloat($('ob_h').value),w=parseFloat($('ob_w').value);
+  const nm=$('ob_name').value.trim();
+  if(!nm){toast('先填称呼');return;}
+  if(!h||h<120||h>230){toast('身高填的不太对');return;}
+  if(!w||w<30||w>200){toast('体重填的不太对');return;}
+  OB.name=nm;OB.h=h;OB.w=w;OB.age=parseInt($('ob_age').value)||28;
+  OB.step=1;renderOb();
 }
 function finishOnboard(){
-  const read=pid=>({
-    name:$('ob_'+pid+'_name').value.trim(),
-    sex:pid==='him'?'m':'f',
-    height:parseFloat($('ob_'+pid+'_h').value)||175,
-    weight:parseFloat($('ob_'+pid+'_w').value)||68,
-    age:parseInt($('ob_'+pid+'_age').value)||28,
-    goal:$('ob_'+pid+'_goal').querySelector('.on')&&$('ob_'+pid+'_goal').querySelector('.on').textContent==='减脂'?'fat':'muscle',
-    split:$('ob_'+pid+'_split').querySelector('.on')&&$('ob_'+pid+'_split').querySelector('.on').textContent.includes('五')?5:3,
-    trainDays:parseInt(($('ob_'+pid+'_days').querySelector('.on')||{textContent:'3'}).textContent)||3,
-    expYr:1
-  });
-  const him=read('him'),her=read('her');
-  if(!him.name||!her.name){toast('两位的称呼都要填');return;}
-  DB.persons={him:him,her:her};
-  DB.fridge=[
-    {key:'chicken',stock:1000,expire:''},{key:'egg',stock:900,expire:''},{key:'beef',stock:400,expire:'2026-12-11'},
-    {key:'rice',stock:1500,expire:''},{key:'oat',stock:800,expire:''},{key:'bread',stock:300,expire:'2026-12-10'},
-    {key:'broccoli',stock:500,expire:'2026-12-12'},{key:'tomato',stock:600,expire:''},{key:'banana',stock:700,expire:'2026-12-10'},
-    {key:'milk',stock:1000,expire:'2026-12-14'},{key:'yogurt',stock:500,expire:'2026-12-12'},{key:'nuts',stock:300,expire:''},
-    {key:'sweetpotato',stock:800,expire:''},{key:'pasta',stock:500,expire:''},{key:'shrimp',stock:300,expire:'2026-12-11'},
-    {key:'spinach',stock:400,expire:'2026-12-11'},{key:'potato',stock:600,expire:''},{key:'oliveoil',stock:500,expire:''}
-  ];
-  ['him','her'].forEach(pid=>genPlan(DB.persons[pid],pid));
+  const p={
+    id:uid(),                       // v1.0：成员固定唯一标识
+    name:OB.name||'我',
+    sex:OB.sex||'m',
+    height:OB.h||175,
+    weight:OB.w||68,
+    age:OB.age||28,
+    goal:OB.goal==='muscle'?'muscle':'fat',
+    split:parseInt(OB.split)||3,
+    trainDays:parseInt(OB.trainDays)||3,
+    expYr:parseFloat(OB.exp)||1
+  };
+  if(!DB.fridge||!DB.fridge.length)DB.fridge=DEFAULT_FRIDGE();
+  DB.persons=[p];DB.cur=0;
+  DB.checkins={};DB.history={};DB.intake={};DB.trainSets={};DB.water={};DB.trainAdj={};
+  genPlan(p,p.id);
   DB.onboarded=true;save();
   $('onboard').style.display='none';
+  checkMessages();updateBadge();
   renderTop();go('today');
-  toast('两人本周计划已生成');
+  toast(p.name+'，你的本周计划已生成');
 }
 
 /* ---------- 启动 ---------- */
@@ -1145,8 +3278,32 @@ window.addEventListener('error',function(e){
   d.textContent='页面出错：'+e.message+'。请改用 Safari/Chrome 打开本文件。';
 });
 load();
-if(DB.onboarded&&DB.persons){$('onboard').style.display='none';renderTop();go('today');}
-else{if(!DB.onboarded){showOnboard();}else{renderTop();go('today');}}
+function bootApp(){
+  window.__healChecked=true;
+  $('onboard').style.display='none';
+  if(ensureWeek())toast('已进入新的一周，本周计划已按今天日期重新生成');
+  checkMessages();updateBadge();
+  renderTop();go('today');
+}
+/* 启动自愈：localStorage 缺失/损坏但 IndexedDB 有镜像 → 询问恢复（iOS 存储被清后的兜底） */
+function startWithHeal(){
+  let valid=false;
+  try{const raw=lsGet(LSK);if(raw){const o=JSON.parse(raw);if(o&&o.onboarded&&o.persons&&o.persons.length)valid=true;}}catch(e){}
+  if(valid||(DB.onboarded&&DB.persons&&DB.persons.length)){bootApp();return;}
+  mirrorGet().then(m=>{
+    let o=null;try{o=(m&&m.json)?JSON.parse(m.json):null}catch(e){}
+    if(o&&o.onboarded&&o.persons&&o.persons.length){
+      const when=(()=>{try{return dstr(new Date(m.ts))+' '+new Date(m.ts).toTimeString().slice(0,5)}catch(e){return '最近'}})();
+      if(confirm('检测到本机主存储为空（常见于系统清理存储 / 写满被回收），但发现 '+when+' 的自动镜像备份。\n\n点「确定」立即恢复，点「取消」当作全新开始。')){
+        DB=o;migrate();save();bootApp();
+        toast('已从镜像恢复：'+DB.persons.length+' 位成员的历史记录已找回');
+        return;
+      }
+    }
+    if(!DB.onboarded){window.__healChecked=true;showOnboard();}else bootApp();
+  }).catch(()=>{ if(!DB.onboarded){window.__healChecked=true;showOnboard();}else bootApp(); });
+}
+startWithHeal();
 /* PWA：Service Worker 离线缓存（https 或本地服务下生效） */
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   try{ navigator.serviceWorker.register('./sw.js').catch(function(){}); }catch(e){}
