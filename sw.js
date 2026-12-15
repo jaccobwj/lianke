@@ -1,5 +1,5 @@
 /* 练刻 Service Worker：首次访问后全量缓存，健身房无网也能打开 */
-const CACHE = 'lianke-cache-v13';
+const CACHE = 'lianke-cache-v15';
 const ASSETS = [
   './',
   './index.html',
